@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CERN Detector Electronics &amp; DAQ R&amp;D Weekly Shortlist — 2026-11-13</title><style>body{font-family:system-ui,"Microsoft YaHei",sans-serif;max-width:960px;margin:40px auto;padding:0 24px;line-height:1.8;color:#243449;background:#fff}h1{font-size:30px;line-height:1.3;color:#15365c}h2{font-size:23px;border-bottom:1px solid #d6e0eb;padding-bottom:8px;margin-top:36px}h3{font-size:19px;color:#244c73}a{color:#155ca0;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d6e0eb;padding:10px;text-align:left}th{background:#eef3f8}aside{font-size:14px;color:#526477;border-top:1px solid #d6e0eb;margin-top:36px;padding-top:14px}code{overflow-wrap:anywhere}@media print{body{margin:0;max-width:none}}</style></head><body><div role="navigation" style="max-width:1100px;margin:12px auto;padding:10px 16px;font:14px/1.6 system-ui,sans-serif;background:#f1f5fa;color:#172b44;border:1px solid #dce4ee;border-radius:8px"><a style="color:#245ca2" href="../index.html">CERN 周报总索引</a> · <a style="color:#245ca2" href="index.html">2026 年度索引</a> · <a style="color:#245ca2" href="/">科研技术晨报首页</a></div><h1>CERN Detector Electronics &amp; DAQ R&amp;D Weekly Shortlist</h1>
+<h2>2026 年 11 月 13 日｜严格增量周报</h2>
+<p><strong>检索窗口：2026 年 11 月 6 日至 13 日，CERN 当地时间 08:30。基线：11 月 6 日周报。</strong></p>
+<p>本周最值得关注的新材料来自 CERN 于 <strong>11 月 9–13 日举办的第八届跨实验 LHC 机器学习研讨会</strong>，特别是 11 月 12 日的 <em>Fast ML for DAQ/Trigger/Real-Time Analysis</em> 专题。</p>
+<p>与上周 IHEP/CSNS 的 EPICS、时间触发 DAQ 和机器保护专题相比，本周重点转向 <strong>ATLAS Phase-II FPGA 实时重建、触发异常监测、硬件可实现的机器学习，以及 LHCb 在线计算基础设施</strong>。</p>
+<p>本期仅收录能够核实报告日期、作者和技术内容的新增专题。需要说明：部分材料目前只能确认会议摘要，尚不能据此宣称 FPGA 实际部署、性能验收或正式装机。</p>
+<h2>本周技术条目</h2>
+<h3>1. ★★★★★ ATLAS TileCal Phase-II：40 MHz FPGA 能量重建中的紧凑卷积网络</h3>
+<p><strong>新增变化：</strong>11 月 12 日，Bibhor Puhan（University of Valencia/CSIC）报告 <em>Compact neural networks for real-time energy reconstruction in the ATLAS Tile Calorimeter Phase-II readout</em>。</p>
+<p>ATLAS TileCal Phase-II 预处理器需要以 <strong>40 MHz</strong> 处理通道信号。HL-LHC 平均 pile-up 约 200 时，传统 Optimal Filtering 在 out-of-time pile-up 条件下受到限制。</p>
+<p>本次报告研究紧凑的一维卷积神经网络，用于从数字化脉冲采样中重建能量。</p>
+<p><strong>工程价值：</strong>这不是一般的离线 ML 应用，而是需要考虑 FPGA DSP、BRAM、流水线延迟、定点量化和每时钟处理能力的实时算法。值得重点比较 CNN 与 Optimal Filtering 的能量偏差、噪声敏感性、资源占用及最坏情况延迟。</p>
+<p><strong>合作背景：</strong>ATLAS TileCal、Valencia/CSIC、CERN Phase-II TDAQ。</p>
+<p><strong>优先阅读：</strong>模型输入采样点、量化精度、FPGA 综合结果和 pile-up 下的重建性能。当前不引用尚未核验的资源使用率或延迟数值。</p>
+<h3>2. ★★★★★ ATLAS Event Filter：基于 FPGA 的 GNN 在线径迹重建</h3>
+<p><strong>新增变化：</strong>11 月 12 日，Jared Burleson（University of Illinois）报告 <em>Graph Neural Networks for Online Track Reconstruction using FPGAs at the Event Filter for HL-LHC</em>。</p>
+<p>ATLAS Phase-II Event Filter 需要在高 pile-up 下完成径迹重建。该研究探索使用 FPGA 执行图神经网络的 hit association 与 track finding。</p>
+<p>这条技术路线并非本周首次提出。2025 年已有相关研究，讨论 sequential detector processing、模型剪枝、量化感知训练以及 FPGA 上的功耗、吞吐和延迟。此次重新列入，是因为出现了<strong>11 月 12 日新的专题报告</strong>，需要核对相对旧方案是否取得实际进展。</p>
+<p><strong>工程价值：</strong>GNN 的难点是图规模变化、邻接关系存储和不规则访存。FPGA 实现不仅需要缩小神经网络，还需要控制 graph construction、message passing 和片外存储带宽。</p>
+<p><strong>合作背景：</strong>ATLAS TDAQ、University of Illinois、CERN。</p>
+<p><strong>优先阅读：</strong>FPGA 型号、图构建方式、最大 hit occupancy、每事件处理延迟、功耗和 track-finding efficiency。不能将算法精度等同于完整 Event Filter 的实际吞吐能力。</p>
+<h3>3. ★★★★☆ ATLAS L1：触发运行状态预测与异常检测</h3>
+<p><strong>新增变化：</strong>11 月 12 日，Vincent Uhse（LMU Munich）报告 <em>Anomaly detection for ATLAS trigger operations: Forecasting and zero-shot models for Run 4</em>。</p>
+<p>该研究面向 ATLAS Level-1 Central Trigger 的运行监测，以 luminosity block 为时间单位预测触发指标，再比较实际 trigger-item rates 与预测值，识别异常。</p>
+<p><strong>工程价值：</strong>这类技术可用于提前发现配置错误、触发率异常和探测器状态变化，减少错误运行条件下的数据损失。</p>
+<p>但它属于<strong>运行监测与异常诊断</strong>，不等同于改变 L1 硬件触发判决逻辑。</p>
+<p><strong>合作背景：</strong>ATLAS Trigger Operations、LMU Munich。</p>
+<p><strong>优先阅读：</strong>输入监测变量、异常评分、误报率、跨 run 适应能力以及与 ATLAS Run Control/报警系统的接口。</p>
+<h3>4. ★★★★☆ LHC Level-1：Normalizing Flow 知识蒸馏用于 FPGA 异常触发</h3>
+<p><strong>新增变化：</strong>11 月 12 日，Valentina Guglielmi（University of Zurich）介绍将 Normalizing Flow 的异常评分蒸馏到紧凑神经网络，以满足硬件 Level-1 Trigger 的实时处理约束。</p>
+<p>技术路径为：</p>
+<p><strong>离线 Normalizing Flow 教师模型 → 轻量学生网络 → 定点量化 → FPGA 推理</strong></p>
+<p>该研究延续此前的 FPGA anomaly detection 工作，但本周新增的是针对 L1 的专题汇报。</p>
+<p><strong>工程价值：</strong>核心在于将复杂概率模型的识别能力转换为可预测延迟、低资源消耗的硬件实现。必须同时核验异常识别效率、背景接受率、模型漂移及硬件资源。</p>
+<p><strong>优先阅读：</strong>教师与学生模型的一致性、量化后性能、目标 FPGA、时钟频率和 worst-case latency。</p>
+<h3>5. ★★★★☆ LHCb：在线数据中心数字孪生与异常检测</h3>
+<p><strong>新增变化：</strong>11 月 12 日，CERN 的 Matteo Bunino 介绍 ODISSEE 项目对 LHCb 在线计算中心的数字孪生研究。报告给出的运行背景包括约 <strong>5000 台计算服务器、24 台空气处理设备</strong>。</p>
+<p>新报告描述了三个基于遥测数据训练的模型：服务器功耗与排气温度、容器回风温度、冷却设备的功耗与供风温度。另有多模态异常检测系统，约每四分钟评估服务器状态，并通过 Kubeflow Pipelines 和 MLflow 每周重新训练。</p>
+<p><strong>工程价值：</strong>对于 GPU/CPU 混合在线农场，计算调度、散热能力和故障预测已经成为 DAQ 系统可用性的重要组成部分。尤其需要区分模型预测精度、异常识别能力与实际节能效果。</p>
+<p><strong>为什么回访：</strong>ODISSEE 在 2026 年 5 月已有相关研究。本周新增的是更具体的模型分层和异常检测实施细节，而非首次提出数字孪生概念。</p>
+<p><strong>优先阅读：</strong>服务器级与容器级监测的差异、异常检测误报率、模型更新流程，以及未来与 HLT 调度系统的连接。</p>
+<h3>6. ★★★★☆ CMS：40 MHz Level-1 Scouting 中的异常事件筛选</h3>
+<p><strong>新增变化：</strong>11 月 12 日，Fermilab 与 UC San Diego 团队报告 <em>AIDA-Scout: AI for Inclusive Real-Time Anomaly Detection and Accelerated Discovery in the CMS Level-1 Scouting System</em>。</p>
+<p>CMS L1 Scouting 可以记录每个 bunch crossing 的粗粒度 L1 对象，覆盖 <strong>40 MHz</strong> 数据流。AIDA-Scout 探索在这一数据层进行模型无关的异常筛选，补充传统的物理触发路径。</p>
+<p><strong>工程价值：</strong>L1 Scouting 与硬件 Level-1 触发需要区别对待。前者利用持续输出的数据开展额外分析，不能直接将其算法吞吐或延迟要求等同于最初硬件触发判决。</p>
+<p><strong>优先阅读：</strong>输入对象格式、在线与离线处理边界、异常评分的数据率、计算资源及与 CMS scouting storage 的接口。</p>
+<h3>7. ★★★☆☆ CERN EP R&amp;D WP9.1：自主数据采集与运行控制</h3>
+<p>11 月 13 日安排了 Luigi Podda 的 <em>Towards autonomous Data Taking systems</em>，研究范围涉及跨实验 DAQ 运行控制自动化、异常检测和辅助决策。</p>
+<p><strong>截止时间说明：</strong>该报告安排在本期检索截止时间之后，因此本周只作为后续核验候选，不将其内容写成已经完成的 11 月 13 日实测结果。</p>
+<p>其前期工作已经公开，包括 ALICE FLP、ATLAS Trigger 知识库，ATLAS ELISA logbook 自动整理，以及 Run Control 自然语言交互和强化学习状态机研究。</p>
+<p><strong>工程价值：</strong>自主 DAQ 应首先实现可审计的故障诊断与操作建议；涉及 run start/stop、HV 或联锁状态的操作仍需要明确权限、状态检查和安全边界。</p>
+<h2>固定来源增量状态</h2>
+<p>本轮对 CERN DRD1/DRD7、EP-ESE、PS/SPS Users Meeting、ATLAS FELIX/RPC、SPS/NA MPGD/SRS/VMM，以及 INFN、IHEP 相关公开材料进行了轻量检查。</p>
+<p><strong>本期未核实到新的 SALSA2 流片完成公告、FELIX/RPC 固件里程碑、VMM/SRS 板卡发布，或 IHEP/INFN 独立 ASIC 硅测试结果。</strong> 因此不重复此前的 SALSA、SIPAC、RoCEv2、CHiR 等技术内容。</p>
+<p>本周新资料主要集中于 CERN 的 Trigger/DAQ 实时算法与在线基础设施。INFN/IHEP 在这一检索窗口内未发现证据足以支持独立新增条目的工程结果，不以旧会议材料补足数量。</p>
+<h2>Top 3 to read first</h2>
+<table>
+<thead>
+<tr>
+  <th>优先级</th>
+  <th>资料</th>
+  <th>首要工程问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>ATLAS TileCal Phase-II 40 MHz CNN</td>
+  <td>定点量化、FPGA 资源、pile-up 下的实时能量重建</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>ATLAS FPGA GNN Event Filter</td>
+  <td>图构建、BRAM/DDR 带宽、吞吐与延迟</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>LHCb 在线数据中心数字孪生</td>
+  <td>在线农场故障预测、功耗与冷却调度</td>
+</tr>
+</tbody>
+</table>
+<p>原始会议入口：<a href="https://indico.cern.ch/event/1691500/contributions/">第八届跨实验 LHC 机器学习研讨会：完整报告目录</a>。</p>
+<h2>Weekly technical trend assessment</h2>
+<p>本周出现了三条明确的技术趋势。</p>
+<p><strong>第一，FPGA 上的机器学习正在从算法可行性研究转向硬件实现约束。</strong> TileCal 的 40 MHz 能量重建和 ATLAS Event Filter 的 GNN 都必须同时考虑精度、吞吐、片上存储、定点量化和延迟。</p>
+<p><strong>第二，触发系统正在同时发展物理事件筛选和运行异常监测。</strong> 两者使用相似的 ML 技术，但数据路径、实时性、安全要求和评价指标不同。</p>
+<p><strong>第三，DAQ 系统边界正在扩展到在线计算基础设施。</strong> LHCb 的数字孪生说明，服务器故障、冷却、功耗与任务调度已经直接影响持续取数能力。</p>
+<p>对于后续工程评估，建议沿以下链路组织指标：</p>
+<p><strong>FE ASIC → FPGA Trigger/Readout → Event Filter → CPU/GPU Farm → Storage</strong>，并单独检查 <strong>Monitoring、Run Control、Fault Recovery、Power/Cooling</strong>。</p>
+<p>本周资料的主要限制是部分新报告尚未取得可逐页核验的 slides。因此，本期重点是识别新的技术路线与工程问题，而不是宣称已经取得未经核实的 FPGA 性能指标。</p>
+<aside>重建说明：2026-11-25 根据原聊天正文恢复技术内容，未重新检索或验证原报告事实。原聊天的内部引用标记无法转换为独立链接，保留已知公开网址；旧文件交付状态不再作为正文。</aside></body></html>

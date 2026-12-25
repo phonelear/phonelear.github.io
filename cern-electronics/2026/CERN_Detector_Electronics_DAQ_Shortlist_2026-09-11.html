@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CERN Detector Electronics & DAQ R&D Weekly Shortlist — 2026-09-11</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif;max-width:1050px;margin:40px auto;padding:0 28px;line-height:1.68;color:#1f2328}
+h1{font-size:28px;margin-bottom:4px} h2{margin-top:34px}
+.card{border:1px solid #d8dee4;border-radius:10px;padding:20px 22px;margin:20px 0}
+.meta{color:#57606a;font-size:14px}.tag{font-weight:700;color:#0969da}
+a{color:#0969da;text-decoration:none} a:hover{text-decoration:underline}
+.summary{background:#f6f8fa;border-left:4px solid #0969da;padding:14px 18px;margin:20px 0}
+li{margin:8px 0}
+</style>
+</head>
+<body><div role="navigation" style="max-width:1100px;margin:12px auto;padding:10px 16px;font:14px/1.6 system-ui,sans-serif;background:#f1f5fa;color:#172b44;border:1px solid #dce4ee;border-radius:8px"><a style="color:#245ca2" href="../index.html">CERN 周报总索引</a> · <a style="color:#245ca2" href="index.html">2026 年度索引</a> · <a style="color:#245ca2" href="/">科研技术晨报首页</a></div>
+<h1>CERN Detector Electronics & DAQ R&D Weekly Shortlist</h1>
+<div class="meta">2026-09-11 ｜ CERN 为主，兼顾 INFN / IHEP 与关键合作单位</div>
+<div class="summary"><strong>本周主判断：</strong>本周最有价值的变化来自 PIXEL2026：HL-LHC 像素系统的关注点明显从“芯片是否达到指标”转向“最终硬件在真实供电、冷却、数据率和辐照条件下是否稳定”。与此同时，INFN 的 28 nm 4D timing ASIC 已把几十皮秒级时间分辨率推进到较大像素矩阵；ALICE 则继续展示 GPU 已经成为在线 DAQ/reconstruction 的长期生产基础设施。</div>
+
+<div class="card">
+<h2>1. CMS Phase‑2 Inner Tracker：最终部件进入大规模系统级集成验证</h2>
+<div class="meta">2026-09-11 ｜ <a href="https://indico.cern.ch/event/1519426/contributions/7162416/">PIXEL2026 / CERN Indico</a></div>
+<p><span class="tag">What changed.</span> INFN Torino 的 Natale Demaria 报告 CMS Phase‑2 Inner Tracker 已进入 construction phase，并使用最终模块、代表性支撑结构和低温 CO₂ 冷却开展大规模 system tests；联合验证供电、读出、接地、services、serial powering、监控、噪声/阈值/稳定性和热失控裕量。</p>
+<p><span class="tag">Why it matters.</span> 这比单模块电测更接近真正安装后的工作状态。HL‑LHC 跟踪器的风险往往来自供电、接地、冷却和服务系统耦合，而不是某颗前端 ASIC 的单项指标。</p>
+<p><span class="tag">Collaboration context.</span> 报告来自 INFN Torino，并代表 CMS Phase‑2 Inner Tracker 系统级集成工作；典型分工是 CERN/CMS 制定整体系统与验收框架，各生产中心和合作机构承担模块、结构、服务和系统测试。</p>
+<p><span class="tag">Read first.</span> 优先看 system-test 架构、serial powering 验证、sensor/FE ASIC 温度测量、thermal-runaway margin，以及模拟与实测的一致性。</p>
+</div>
+
+<div class="card">
+<h2>2. ATLAS ITkPix / RD53：在额定数据率下重新审视 SEU 失效模式</h2>
+<div class="meta">2026-09-09 ｜ <a href="https://indico.cern.ch/event/1519426/contributions/">PIXEL2026 / CERN Indico</a></div>
+<p><span class="tag">What changed.</span> INFN Milano 团队报告 ITkPix production front-end 在 228 MeV proton beam 下的 SEU 研究，并特别强调 nominal data rate 条件。ITkPix 是 RD53 65 nm CMOS 前端芯片，HL‑LHC 环境中高 hit rate 与 SEU 叠加会影响长期可靠性。</p>
+<p><span class="tag">Why it matters.</span> SEU 测试如果脱离真实链路负载，可能低估系统级故障概率。把辐照测试放到接近额定数据率和真实配置状态下，更能揭示状态机、配置寄存器、数据路径和链路恢复方面的问题。</p>
+<p><span class="tag">Collaboration context.</span> INFN Milano、LBNL 等机构共同参与，核心器件来自国际 RD53 合作组；这是 CERN/ATLAS 前端 ASIC 研发中典型的跨机构辐照资格验证链。</p>
+<p><span class="tag">Read first.</span> 优先找该报告的完整 slides/后续 proceedings，重点看 SEU cross-section、具体 failure mode、自动恢复策略、配置刷新周期和高数据率条件下是否出现额外敏感节点。</p>
+</div>
+
+<div class="card">
+<h2>3. INFN IGNITE：28 nm、每像素 TDC 的 4D timing ASIC 已给出约 20–35 ps 实测</h2>
+<div class="meta">2026-09-09 ｜ <a href="https://indico.cern.ch/event/1519426/contributions/7162627/">PIXEL2026 / CERN Indico</a></div>
+<p><span class="tag">What changed.</span> INFN IGNITE 项目公开 Ignite64 测试结果：64×64 pixels、每像素 1 个 TDC、55 µm pitch；在 1 fC 输入、约 10 µW/pixel 条件下，AFE+TDC 在零输入电容时典型约 20 ps RMS，接 3D silicon sensor（约 100 fF）后约 35 ps RMS。更大规模 IgnitER（320×256、45 µm pitch）已接近提交。</p>
+<p><span class="tag">Why it matters.</span> 这已经不是概念验证，而是在接近可扩展像素矩阵条件下同时处理 timing、功耗、clock/power distribution 和像素间一致性。对未来 4D tracking 前端 ASIC 很有参考价值。</p>
+<p><span class="tag">Collaboration context.</span> INFN Cagliari、Frascati、Pisa、Bari 等多分部参与，技术延续 TimeSPOT / AIDAInnova 的 3D sensor + fast timing electronics 路线。</p>
+<p><span class="tag">Read first.</span> 优先看 Ignite64 AFE、per-pixel TDC、localized LDO、clock distribution，以及从 Ignite64 迁移到 IgnitER 时的面积/功耗/时钟完整性约束。</p>
+</div>
+
+<div class="card">
+<h2>4. ALICE O² / GPU：TPC 与 ITS 重建继续向异构 GPU 优化，INFN Torino 深度参与</h2>
+<div class="meta">2026-09-09 ｜ <a href="https://indico.cern.ch/event/1727563/">ALICE Software for Hardware Accelerators weekly meeting / CERN Indico</a></div>
+<p><span class="tag">What changed.</span> 本周 ALICE hardware-accelerator meeting 继续推进 TPC ML clustering、GPU parameter optimization、efficient data structures、TPC clusterization 和 ITS tracking；参与者包括 CERN、Heidelberg 以及 Università/INFN Torino。</p>
+<p><span class="tag">Why it matters.</span> ALICE O² 的现实价值在于它把 detector reconstruction 当成在线 DAQ 的组成部分。GPU kernel 数据布局、buffer/backpressure、CUDA/ROCm 可移植性和 EPN 稳定性，会直接决定 continuous-readout 系统可持续吞吐。</p>
+<p><span class="tag">Collaboration context.</span> CERN 负责 O²/EPN 与系统运行主线，Heidelberg 和 INFN Torino 在 TPC/ITS GPU algorithm、参数优化和实现上持续贡献。</p>
+<p><span class="tag">Read first.</span> 优先跟踪 ITS tracking、TPC ML clustering 和 efficient data structures 的 minutes；重点看 kernel 时间、memory layout、AMD/NVIDIA 差异、backpressure 与线上稳定性，而不是只看物理算法。</p>
+</div>
+
+<div class="card">
+<h2>5. IHEP SCD：电子学、ladder 装配与热控进入并行工程推进</h2>
+<div class="meta">2026-09-08 ｜ <a href="https://indico.ihep.ac.cn/event/30760/">IHEP Indico — SCD Weekly Meeting</a></div>
+<p><span class="tag">What changed.</span> IHEP 本周 SCD 周会上单独安排了“SCD电子学进展”报告，同时并列 ladder 装配、结构与热控更新，说明电子学已经处于与机械/热设计并行收敛的工程阶段。</p>
+<p><span class="tag">Why it matters.</span> 对大面积硅探测系统，读出板、线缆/柔性互连、功耗和热路径必须联合设计。单独看前端通道指标不足以判断系统是否能规模化集成。</p>
+<p><span class="tag">Collaboration context.</span> 会议由 IHEP 组织，ladder 装配报告同时有紫金山天文台参与；这是值得继续跟踪的国内探测器工程协同线。</p>
+<p><span class="tag">Read first.</span> 优先下载“SCD电子学进展20260907-t.pptx”，核对前端 ASIC/ADC/FPGA 选型、链路速率、功耗预算、供电拓扑、板级结构和与 ladder/热控的接口定义。</p>
+</div>
+
+<h2>Top 3 to read first</h2>
+<ol>
+<li><strong>CMS Phase‑2 Inner Tracker system tests</strong> — 最接近最终 detector integration，适合研究供电、接地、冷却、services 与前端读出的耦合。</li>
+<li><strong>ATLAS ITkPix SEU at nominal data rate</strong> — 对 RD53/65 nm 前端 ASIC 在真实 HL‑LHC 条件下的可靠性最关键。</li>
+<li><strong>INFN Ignite64 / IgnitER</strong> — 28 nm、per-pixel TDC、20–35 ps 级 timing，是 4D tracking ASIC 很好的工程参考。</li>
+</ol>
+
+<h2>Weekly technical trend assessment</h2>
+<p>本周最明显的技术趋势是 <strong>qualification 正在系统化</strong>。新一代探测器电子学不再只用 bench test 证明单芯片性能，而是把真实数据率、辐照、serial powering、CO₂ 冷却、接地、热失控、柔性互连与在线软件一起纳入验收。另一方面，前端 ASIC 的方向继续向更深数字化发展：per-pixel TDC、片上数据处理和未来的 on-chip inference 都在提高前端信息密度；后端则越来越依赖 FPGA/GPU 异构计算。因此今后评估一个电子学方案，建议始终按“sensor → FE ASIC → power/clock/link → FPGA/GPU → DAQ/reconstruction → thermal/mechanical”整链路判断。</p>
+
+<h2>Primary-source links</h2>
+<ul>
+<li><a href="https://indico.cern.ch/event/1519426/contributions/7162416/">CMS Phase‑2 Inner Tracker — System Tests, Integration & Performance</a></li>
+<li><a href="https://indico.cern.ch/event/1519426/contributions/">PIXEL2026 contribution list — ITkPix SEU / MOSAIX / timing ASICs</a></li>
+<li><a href="https://indico.cern.ch/event/1519426/contributions/7162627/">INFN IGNITE — 4D pixel timing ASIC</a></li>
+<li><a href="https://indico.cern.ch/event/1727563/">ALICE Software for Hardware Accelerators weekly meeting</a></li>
+<li><a href="https://indico.ihep.ac.cn/event/30760/">IHEP SCD Weekly Meeting — electronics / ladder / thermal</a></li>
+</ul>
+</body></html>

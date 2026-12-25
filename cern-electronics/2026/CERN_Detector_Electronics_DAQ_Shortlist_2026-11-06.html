@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CERN Detector Electronics &amp; DAQ R&amp;D Weekly Shortlist — 2026-11-06</title><style>body{font-family:system-ui,"Microsoft YaHei",sans-serif;max-width:960px;margin:40px auto;padding:0 24px;line-height:1.8;color:#243449;background:#fff}h1{font-size:30px;line-height:1.3;color:#15365c}h2{font-size:23px;border-bottom:1px solid #d6e0eb;padding-bottom:8px;margin-top:36px}h3{font-size:19px;color:#244c73}a{color:#155ca0;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d6e0eb;padding:10px;text-align:left}th{background:#eef3f8}aside{font-size:14px;color:#526477;border-top:1px solid #d6e0eb;margin-top:36px;padding-top:14px}code{overflow-wrap:anywhere}@media print{body{margin:0;max-width:none}}</style></head><body><div role="navigation" style="max-width:1100px;margin:12px auto;padding:10px 16px;font:14px/1.6 system-ui,sans-serif;background:#f1f5fa;color:#172b44;border:1px solid #dce4ee;border-radius:8px"><a style="color:#245ca2" href="../index.html">CERN 周报总索引</a> · <a style="color:#245ca2" href="index.html">2026 年度索引</a> · <a style="color:#245ca2" href="/">科研技术晨报首页</a></div><h1>CERN Detector Electronics &amp; DAQ R&amp;D Weekly Shortlist</h1>
+<h2>2026 年 11 月 6 日｜第 10 期</h2>
+<p><strong>检索窗口：2026-10-30 至 2026-11-06，CERN 当地时间 08:30 截止。增量基线：2026-10-30 周报。</strong></p>
+<p>本周最值得关注的新增资料来自 <strong>11 月 1–6 日在东莞举行的 EPICS Collaboration Meeting Fall 2026</strong>，由中国科学院高能物理研究所主办、CSNS 组织。</p>
+<p>与上周集中于 ASIC 硅测试、FPGA 高速链路和触发板不同，本周的新增资料主要涉及<strong>数据采集与时间触发、探测器控制接口、束流诊断电子学，以及实验系统的运行可靠性</strong>。</p>
+<p>本期采用严格增量原则：不重复 CEPC L1 Trigger Board、RoCEv2、SIPAC、SALSA 和 ATLAS HGTD 等已经分析过的材料。对 CERN DRD1/DRD7、ATLAS、ALICE、LHCb 和 SPS 固定靶实验，仅在发现能够确认的新工程变化时才列入。</p>
+<p>需要说明的是，本周找到的高价值材料更多属于 <strong>DAQ 与控制系统工程</strong>，而不是新 ASIC 流片或高速 FPGA 板卡发布。以下按工程相关性排序，不以会议报告数量填充榜单。</p>
+<h2>1. ★★★★★ IHEP：基于时间触发的高速数据采集系统</h2>
+<p><strong>报告日期：11 月 2 日｜资料状态：新报告及 PPTX 附件已公开。</strong></p>
+<p>IHEP 的邴丰介绍了 <em>A High-Sampling-Rate Data Acquisition System Based on Timing Triggers</em>。</p>
+<p>系统采用统一时间触发，协调多个前端设备的数据采集，并使用 UDP、Kafka 和 HDF5 构建从硬件采样到在线分发、持久化存储的完整链路。</p>
+<p>其基本结构为：</p>
+<p><strong>Timing Master → Timing Slaves → Front-end Sampling → Time-window Buffer → UDP → DAQ Receiver → Kafka → HDF5</strong></p>
+<p>其中，接收端负责数据重排序和完整性检查。</p>
+<h3>工程意义</h3>
+<p>这一架构最值得关注的是<strong>时间触发与数据传输解耦</strong>。</p>
+<p>触发系统定义统一采样窗口，前端按照窗口缓存数据；UDP 负责传输，DAQ 软件再完成顺序恢复、完整性验证和后续分发。</p>
+<p>它适用于多板卡同步采样、束流诊断、波形记录和分布式探测器测试平台。</p>
+<p>对于 FPGA 实现，建议重点检查四个问题：触发时间戳如何定义；各板卡如何识别同一采样窗口；UDP 丢包如何检测和恢复；Kafka 消费端变慢时如何处理缓存积压。</p>
+<p><strong>证据边界：</strong>公开资料确认了架构及报告附件，但尚未核实最大持续采样率、端到端吞吐率和长期丢包率，因此不把“高速采样”解释为已通过特定带宽验收。</p>
+<p><strong>合作背景：</strong>IHEP、CSNS 及相关加速器控制与数据采集研发团队。</p>
+<p><strong>优先阅读：</strong>新报告中的 timing master/slave、窗口缓存、UDP 数据格式、接收端重排序及 HDF5 数据组织。</p>
+<p>原始资料：<a href="https://indico.ihep.ac.cn/event/29513/timetable/?print=1&amp;view=standard_numbered">2026 EPICS Collaboration Meeting — 完整议程及附件</a>。</p>
+<h2>2. ★★★★★ CSNS-II：高流强加速器束流诊断电子学更新</h2>
+<p><strong>报告日期：11 月 2 日｜资料状态：新专题摘要已公开。</strong></p>
+<p>CSNS 报告 <em>Beam diagnostics and its electronics for the CSNS high-current accelerator</em>。</p>
+<p>公开资料介绍了 CSNS 的运行条件：质子束能量 <strong>1.6 GeV</strong>、重复频率 <strong>25 Hz</strong>，报告所述平均束流功率为 <strong>170 kW</strong>。</p>
+<p>随着 CSNS-II 升级，束流诊断系统需要覆盖超导直线加速器、RCS 和新增束线。</p>
+<p>报告明确涉及 2025 年完成的 RCS 注入区诊断设备升级，包括采用 <strong>100 μm 级碳纳米管纤维的 SEM grids</strong> 和新型 BPM。</p>
+<p>同时介绍了非拦截式束流轮廓测量、宽动态范围 BPM、快速机器保护所需的束流损失监测，以及 PXIe 数字化板卡等研发方向。</p>
+<h3>工程意义</h3>
+<p>高流强加速器诊断电子学的困难，不只是提高 ADC 采样率，而是同时满足：</p>
+<p><strong>宽动态范围、低噪声、同步采样、快速故障识别和可靠机器保护。</strong></p>
+<p>特别值得比较的是 BPM 与 BLM 的不同设计要求。BPM 关注位置分辨率、相位和动态范围；BLM 更关注快速异常检测、阈值可靠性和保护系统响应。</p>
+<p><strong>证据边界：</strong>2025 年完成的硬件升级属于报告回顾，本周新增的是 11 月 2 日专题总结，不能把旧升级写成 11 月新装机。</p>
+<p><strong>合作背景：</strong>IHEP/CSNS、CSNS-II 加速器及束流诊断团队。</p>
+<p><strong>优先阅读：</strong>SEM、BPM、BLM 和 PXIe digitizer 的系统框图，尤其是诊断数据与机器保护系统之间的接口。</p>
+<p>原始资料：<a href="https://indico.ihep.ac.cn/event/29513/contributions/234844/">CSNS 束流诊断电子学专题</a>。</p>
+<h2>3. ★★★★☆ Fermilab Mu2e：FE-I4b 像素探测器与 EPICS 控制系统集成</h2>
+<p><strong>报告日期：11 月 2 日｜资料状态：PDF/PPTX 已公开。</strong></p>
+<p>Purdue University 的 Matthew Jones 报告 <em>Use of EPICS in the Mu2e Extinction Monitor System</em>。</p>
+<p>Mu2e Collaboration 使用 Extinction Monitor 测量质子束的时间结构，以区分预期束流脉冲内外的粒子。</p>
+<p>其像素探测器采用 <strong>FE-I4b 读出芯片</strong>，控制和监测系统由运行 Debian Linux 的单板计算机实现。</p>
+<p>报告公开的系统规模包括：</p>
+<ul>
+<li>通过 GPIO 和多个 I²C 总线连接超过 30 个设备；</li>
+<li>对外提供超过 200 个 EPICS Process Variables；</li>
+<li>使用自定义电子学连接像素探测器与控制系统。</li>
+</ul>
+<h3>工程意义</h3>
+<p>这是典型的<strong>探测器前端 ASIC 与实验慢控制系统集成</strong>案例。</p>
+<p>它的参考价值不在于 FE-I4b 的最高数据率，而在于如何将配置、状态监测、传感器信息和设备控制统一暴露为 EPICS PV。</p>
+<p>对自行设计的 ASIC 读出板，可以借鉴这一分层：</p>
+<p><strong>ASIC/FPGA → Embedded Controller → Device Drivers → EPICS IOC → Run Control/Monitoring</strong></p>
+<p>尤其需要明确：哪些参数允许运行中修改，哪些修改必须停止采集；如何记录 ASIC 配置版本；如何处理 I²C 故障和设备离线。</p>
+<p><strong>合作背景：</strong>Fermilab Mu2e、Purdue University。</p>
+<p><strong>优先阅读：</strong>PDF 中的单板计算机硬件连接、EPICS 驱动、PV 定义及设备监测方式。</p>
+<p>原始资料：<a href="https://indico.ihep.ac.cn/event/29513/contributions/234837/">Mu2e Extinction Monitor EPICS 报告</a>。</p>
+<h2>4. ★★★★☆ IHEP Xspress3：IOC 开发和部署流程重构</h2>
+<p><strong>报告日期：11 月 2 日｜资料状态：新 PDF 已公开。</strong></p>
+<p>IHEP 的 Yu Liu 介绍了 Xspress3 探测器采集系统的 IOC 重构工作。报告涉及 <code>ihep-pkg</code>、<code>iocBoot</code>、ADGenICam、QueueIOC，以及可复用的探测器 SDK。</p>
+<p>本次更新的重点不是 Xspress3 硬件性能，而是降低新设备接入 EPICS 的开发、部署和维护成本。</p>
+<p><strong>工程意义：</strong>对于同时使用 FPGA 采集板、商用数字化仪和自研 ASIC 的实验平台，统一驱动接口与 IOC 部署方式，可以减少不同设备之间的控制软件差异。</p>
+<p>建议优先阅读 Xspress3 重构实例、QueueIOC 的设备抽象方式，以及探测器 SDK 与 areaDetector 的接口。</p>
+<p>原始资料：IHEP Xspress3 IOC 工程化报告（原独立引用网址未恢复，可从<a href="https://indico.ihep.ac.cn/event/29513/timetable/?print=1&amp;view=standard_numbered">会议议程</a>查找）。</p>
+<h2>5. ★★★★☆ HEPS：超过 2500 台电源的分层控制系统</h2>
+<p><strong>报告日期：11 月 2 日｜资料状态：新 PDF 已公开。</strong></p>
+<p>IHEP 的卢艳华介绍了 HEPS 电源控制系统。</p>
+<p>报告涉及 <strong>1346 m 储存环、58 个站点、超过 2500 台电源</strong>。系统采用分层 EPICS IOC 和自定义 Modbus 驱动。</p>
+<p>Booster 动态电源 IOC 使用隔离的 Docker 容器，状态采集频率最高约 <strong>10 Hz</strong>，并通过 Redis 缓存和告警服务改善数据访问与运行监测。</p>
+<p><strong>工程意义：</strong>这套架构对于大规模探测器低压、高压和慢控制系统具有参考价值，特别是设备驱动隔离、状态缓存、告警以及配置管理。</p>
+<p>需要注意，10 Hz 是报告中部分动态状态的采集频率，不是电源闭环控制带宽。</p>
+<p>原始资料：HEPS 分层电源控制系统（原独立引用网址未恢复，可从<a href="https://indico.ihep.ac.cn/event/29513/timetable/?print=1&amp;view=standard_numbered">会议议程</a>查找）。</p>
+<h2>6. ★★★★☆ SHINE：万路硬件联锁信号的机器保护系统</h2>
+<p><strong>报告日期：11 月 2 日｜资料状态：新专题摘要已公开。</strong></p>
+<p>SHINE 机器保护系统涉及约 <strong>100 个设备机柜和 10000 路硬件联锁信号</strong>。</p>
+<p>新报告介绍了标准化硬件接口、IOC 软件模板、操作界面自动生成及故障诊断。</p>
+<p>报告称系统已部署，并能将典型联锁故障定位时间缩短到秒级。</p>
+<p><strong>工程意义：</strong>大规模探测器电子学同样需要区分硬件保护、固件联锁和软件监测。</p>
+<p>对于高压电源、SiPM 偏置和前端 ASIC 供电，安全关键的关断路径不能依赖普通 EPICS 界面的响应速度。</p>
+<p>建议优先阅读硬件联锁信号定义、保护状态机、异常恢复和软件自动生成方法。</p>
+<p>原始资料：<a href="https://indico.ihep.ac.cn/event/29513/timetable/?print=1&amp;view=standard_numbered">SHINE 机器保护报告与会议议程</a>。</p>
+<h2>7. ★★★☆☆ CSNS：面向跨实验复用的 EPICS 开源工具链</h2>
+<p><strong>报告日期：11 月 3 日｜资料状态：新 PDF/PPTX 已公开。</strong></p>
+<p>CSNS 的 Lin Wang 介绍了多项开源工具，包括 <code>node-epics-ca</code>、<code>node-epics-pcas</code>、<code>node-epics-pvxs</code>、<code>capva</code>、<code>epics-rest-ws</code>、<code>web-pvtools</code> 和 <code>archiver-status</code>。</p>
+<p>这些工具主要解决 EPICS Channel Access、PVAccess、REST/WebSocket、网页监测和数据归档之间的接口问题。</p>
+<p><strong>工程意义：</strong>对于自行开发的探测器 DAQ，可以在保持 FPGA/ASIC 实时数据路径独立的同时，使用标准化 EPICS 接口处理设备配置、状态监测和运行控制。</p>
+<p>需要特别避免将 REST/WebSocket 等非确定性接口用于严格实时的触发和机器保护。</p>
+<p>原始资料：<a href="https://indico.ihep.ac.cn/event/29513/timetable/?print=1&amp;view=standard_numbered">CSNS EPICS 开源工具链</a>。</p>
+<h2>固定专题增量检查</h2>
+<p>本周对 CERN DRD1、DRD7、EP-ESE、ATLAS Phase-II、CMS、ALICE、LHCb、SPS/NA，以及 INFN 合作项目进行了公开来源轻量检查。</p>
+<p><strong>未发现足以确认的 SALSA2 新流片、ATLAS FELIX/RPC 新固件、SRS/VMM 新板卡，或 INFN 独立 ASIC 工程里程碑。</strong></p>
+<p>因此，本期不重复此前的 FastRICH、MOSAIX、SIPAC、RoCEv2、SALSA 等材料。</p>
+<p>这不代表相关团队没有开展工作，而是本次检索没有获得足够明确、可核验的新公开资料。</p>
+<h2>Top 3 to read first</h2>
+<table>
+<thead>
+<tr>
+  <th>优先级</th>
+  <th>报告</th>
+  <th>阅读重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>IHEP 时间触发高速 DAQ</td>
+  <td>统一时间窗口、UDP、Kafka、HDF5</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>CSNS-II 束流诊断电子学</td>
+  <td>BPM、BLM、PXIe 数字化、机器保护</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>Mu2e FE-I4b EPICS 控制</td>
+  <td>ASIC 配置、嵌入式控制器、200+ PV</td>
+</tr>
+</tbody>
+</table>
+<p>第一份最适合参考 FPGA/DAQ 架构设计；第二份适合束流诊断电子学研究；第三份适合建立自研 ASIC 读出板与实验控制系统之间的接口。</p>
+<h2>Weekly technical trend assessment</h2>
+<p><strong>本周最明显的趋势是 DAQ 与控制系统工程的标准化。</strong></p>
+<p>前几周的重点是 ASIC、FPGA、高速链路和数据压缩；本周的新增资料则集中在统一触发、数据完整性、设备控制、软件部署和故障恢复。</p>
+<p>对于未来探测器电子学系统，建议明确区分三条链路：</p>
+<p><strong>实时数据链：</strong>Sensor → ASIC → FPGA → Network → DAQ → Storage。</p>
+<p><strong>控制与监测链：</strong>Configuration → Embedded Controller → EPICS IOC → Run Control。</p>
+<p><strong>安全保护链：</strong>Hardware Interlock → Firmware Protection → Power Shutdown。</p>
+<p>三条链路可以共享状态信息，但不应混淆实时性和安全性要求。</p>
+<aside>重建说明：2026-11-25 根据原聊天正文恢复技术内容，未重新检索或验证原报告事实。原聊天的内部引用标记无法转换为独立链接，保留已知公开网址；旧文件交付状态不再作为正文。</aside></body></html>
