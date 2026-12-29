@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CERN Detector Electronics &amp; DAQ R&amp;D Weekly Shortlist — 2026-09-04</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f7;color:#202b38;font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:16px;line-height:1.85}
+main{max-width:960px;margin:40px auto;background:#fff;border-top:5px solid #155a83;padding:42px 54px;box-shadow:0 3px 22px #182f4510}
+h1{font-size:29px;line-height:1.4;color:#123e5a;margin:0 0 28px}
+h2{font-size:21px;line-height:1.55;color:#164f70;margin:32px 0 16px}
+p{margin:16px 0;overflow-wrap:anywhere}
+strong{font-weight:650}
+code{font-family:Consolas,monospace;background:#eef3f6;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #dfe6eb;margin:30px 0}
+.citation{color:#56748a;font-size:11px;margin-left:3px;white-space:nowrap}
+footer{border-top:1px solid #dfe6eb;margin-top:36px;padding-top:18px;font-size:13px;color:#697582}
+@media(max-width:640px){main{margin:0;padding:24px 20px}h1{font-size:24px}h2{font-size:19px}}
+@media print{body{background:#fff}main{max-width:none;margin:0;padding:0;box-shadow:none;border:0}h2{break-after:avoid}p{orphans:3;widows:3}footer{font-size:10px}}
+</style>
+</head>
+<body><div role="navigation" style="max-width:1100px;margin:12px auto;padding:10px 16px;font:14px/1.6 system-ui,sans-serif;background:#f1f5fa;color:#172b44;border:1px solid #dce4ee;border-radius:8px"><a style="color:#245ca2" href="../index.html">CERN 周报总索引</a> · <a style="color:#245ca2" href="index.html">2026 年度索引</a> · <a style="color:#245ca2" href="/">科研信息进展汇总</a></div>
+<main>
+<article>
+<h1>CERN Detector Electronics &amp; DAQ R&amp;D Weekly Shortlist — 2026-09-04</h1>
+<p>本周高价值增量比较集中。最值得关注的是 <strong>ALICE ITS3/MOSAIX 的工程资格验证</strong>，以及 <strong>ASIC→FPGA 分布式低延迟重建</strong>两条路线；IHEP 方面，本周更适合作为持续跟踪项，而不是为了数量加入低价值重复内容。</p>
+<h2>1. ★★★★★ ALICE ITS3 / MOSAIX：wafer-scale MAPS 进入 qualification、互连与辐照验证</h2>
+<p>CERN 本周的 PIXEL26/PSD 预演材料已经不只是介绍 ITS3/MOSAIX 架构，而是集中出现了 <strong>MOSAIX qualification model、ER2 APTS、MOST timing、BabyMOSS + flex carrier FPC，以及 MOSAIX irradiation tests</strong>。参与单位包括 CERN、INFN Torino、Nikhef 和 TUM。<sup class="citation" title="原对话引用位置；来源网址未能导出">[1, 2]</sup></p>
+<p><strong>为什么重要：</strong> MOSAIX 做到 wafer-scale 后，工程风险开始从单颗 MAPS 性能转向 stitching、供电与信号分配、柔性互连、机械弯折、辐照、良率和整片 qualification。这些问题会直接决定 ITS3 是否能真正成为可安装、可运行的探测器，而不仅是成功流片的 ASIC。</p>
+<p><strong>合作关系：</strong> CERN 负责 MOSAIX 整体设计和 qualification 等核心工作；INFN Torino 出现在 ER2 APTS 研究中；Nikhef 负责 MOST timing 相关内容；TUM 则在 BabyMOSS 和柔性 carrier/FPC 方向推进。</p>
+<p><strong>优先阅读：</strong> 先看 Giacomo Ripamonti 的 <strong>“Challenges and learnings from the design of MOSAIX”</strong>，随后看 Isabella Sanna 的 ITS3/MOSAIX qualification overview，再深入 INFN Torino 的 ER2 APTS 材料。<sup class="citation" title="原对话引用位置；来源网址未能导出">[1]</sup></p>
+<hr>
+<h2>2. ★★★★★ CMS HGCAL / DRIFTS：ASIC 内 ML 编码 + 后端 FPGA GNN-like 重建</h2>
+<p>9 月 3 日的 FastML 2026 出现了一个非常值得跟踪的新框架：<strong>DRIFTS — Distributed Reconstruction in FPGAs and ASICs for Triggering Systems</strong>。它以 CMS HGCAL 为案例，直接利用前端 ASIC 中已有的 ML encoder 输出，再在后端 FPGA 上执行 GNN-like 算法生成 trigger primitives。<sup class="citation" title="原对话引用位置；来源网址未能导出">[3]</sup></p>
+<p>这里的关键不只是“FPGA 上做 AI”。更重要的是，触发算法被真正<strong>拆分到 ASIC 与 FPGA 两级硬件中</strong>：</p>
+<p><strong>sensor → FE ASIC encoder → compressed representation → BE FPGA → GNN-like reconstruction → trigger primitive</strong></p>
+<p>同时还考虑了量化、HLS4ML 综合，以及每一级数据能够离线复现，从而兼顾调试和可解释性。<sup class="citation" title="原对话引用位置；来源网址未能导出">[3]</sup></p>
+<p><strong>合作关系：</strong> CERN + CNRS + Université Paris-Saclay。CERN 提供 HGCAL/trigger 系统背景，法国团队在低延迟 ML 和 FPGA/HLS 实现上发挥重要作用。</p>
+<p><strong>优先看什么：</strong> 后续 slides 一旦完整公开，应重点查看 <strong>encoder 输出格式、bit width、FPGA latency、logic/DSP/BRAM 使用量和 HLS4ML synthesis results</strong>。</p>
+<hr>
+<h2>3. ★★★★★ CERN 下一代 DAQ：从“搬运原始数据”转向学习型压缩表示</h2>
+<p>9 月 1 日 CERN 的 invited talk <strong>“Next Generation Data Acquisition at the LHC: Representation Learning and New Paradigms of Computing”</strong> 对下一代 LHC DAQ 给出了一个相当清晰的系统方向。<sup class="citation" title="原对话引用位置；来源网址未能导出">[4]</sup></p>
+<p>未来链路不再只是：</p>
+<p><strong>ASIC → raw data → FPGA → event builder</strong></p>
+<p>而更可能成为：</p>
+<p><strong>ASIC feature extraction → FPGA representation processing → GPU reconstruction → event selection</strong></p>
+<p>即在 ASIC、FPGA 和 GPU 等不同层级之间传输经过学习得到的 compressed representations，而不是不断搬运接近原始形式的数据。<sup class="citation" title="原对话引用位置；来源网址未能导出">[4]</sup></p>
+<p>这会直接影响未来 ASIC 输出格式、光纤带宽预算、FPGA firmware 数据结构、GPU 接口以及 detector–DAQ 之间的功能划分。</p>
+<p><strong>优先阅读：</strong> 已有 <code>FastML26_talk.pdf</code>，建议首先看 heterogeneous computing partition 和 representation learning 在 trigger chain 中的位置，而不是先看录像。<sup class="citation" title="原对话引用位置；来源网址未能导出">[4]</sup></p>
+<hr>
+<h2>4. ★★★★☆ MPGD / GEM：FPGA 停产开始直接驱动 DAQ 架构重构</h2>
+<p>本周 MPGD 2026 electronics session 出现了一套新的 GEM detector DAQ。公开摘要明确指出，该设计由此前已经成功使用的 FPGA readout architecture 演化而来，但原来的 FPGA 已经出现 <strong>obsolescence / unavailability</strong>，因此必须进行新一代实现。<sup class="citation" title="原对话引用位置；来源网址未能导出">[5]</sup></p>
+<p>这一条非常值得工程人员关注。粒子物理实验往往运行 10–20 年，而 FPGA 商业生命周期通常明显更短，因此：</p>
+<p><strong>器件 EOL → PCB redesign → SerDes/I/O 改变 → clocking 改变 → firmware migration → software重新验证</strong></p>
+<p>本身就是 DAQ 系统的重要生命周期问题。</p>
+<p>这也是为什么未来设计 FPGA DAQ 时，不能只考虑 LUT 数量和 GTX/GTY 数量，还应该提前考虑 <strong>firmware portability、器件第二来源、长期采购以及接口抽象层</strong>。</p>
+<p><strong>优先阅读：</strong> 等待完整 presentation 后，最值得核对的是旧 FPGA 与新 FPGA 的替代关系、link protocol、clock/trigger architecture 和 firmware migration 代价。<sup class="citation" title="原对话引用位置；来源网址未能导出">[5]</sup></p>
+<hr>
+<h2>5. ★★★★☆ IHEP / CEPC：高粒度 TPC + MicroTCA/ATCA 平台值得连续跟踪</h2>
+<p>IHEP 的 Huirong Qi 本周在 MPGD 2026 报告了面向未来 e⁺e⁻ collider 的 <strong>High Granularity Readout TPC R&amp;D</strong>。该方向与 CEPC detector development 直接相关。<sup class="citation" title="原对话引用位置；来源网址未能导出">[6]</sup></p>
+<p>与此同时，IHEP 将于 9 月 14–17 日主办 <strong>2026 MicroTCA/ATCA Workshop for Large Scientific Facility Control</strong>，明确覆盖：</p>
+<p>DAQ、FPGA/DSP、instrumentation、software/firmware、controls、MicroTCA/ATCA interoperability，以及科研设施与工业厂商的模块化硬件。<sup class="citation" title="原对话引用位置；来源网址未能导出">[7]</sup></p>
+<p>这两条线应该结合跟踪：</p>
+<p><strong>detector / MPGD / TPC requirements → FPGA digitization → AMC/ATCA/MicroTCA → DAQ/control infrastructure</strong></p>
+<p>对 CEPC、CSNS 和 IHEP 未来大型实验平台都有实际意义。</p>
+<p>这一项目前先列为<strong>高优先级 watch item</strong>。9 月中旬会议结束后，如果出现新的 AMC、FPGA、时钟、DAQ 或 interoperability 技术报告，应比本周会议概览更值得深入阅读。</p>
+<hr>
+<h2>本周 Top 3 优先阅读</h2>
+<p>1. <strong>ALICE ITS3 / MOSAIX design &amp; qualification materials</strong>  <br>
+   对真实 ASIC—FPC—机械—辐照系统工程最有价值。<sup class="citation" title="原对话引用位置；来源网址未能导出">[1]</sup></p>
+<p>2. <strong>DRIFTS — CMS HGCAL distributed ASIC/FPGA ML trigger</strong>  <br>
+   很可能代表下一代 trigger electronics 的重要架构方向。<sup class="citation" title="原对话引用位置；来源网址未能导出">[3]</sup></p>
+<p>3. <strong>Next Generation Data Acquisition at the LHC</strong>  <br>
+   适合理解未来 ASIC、FPGA、GPU 在 DAQ 中如何重新分工。<sup class="citation" title="原对话引用位置；来源网址未能导出">[4]</sup></p>
+<h2>本周技术趋势判断</h2>
+<p>一个越来越明显的变化是，<strong>前端与后端之间的传统边界正在消失</strong>。</p>
+<p>前端 ASIC 正从：</p>
+<p><strong>AFE + ADC + serializer</strong></p>
+<p>逐步演化为：</p>
+<p><strong>AFE + ADC + digital processing + compression / feature encoding</strong></p>
+<p>后端 FPGA 则从：</p>
+<p><strong>link termination + protocol conversion</strong></p>
+<p>逐步演化为：</p>
+<p><strong>feature reconstruction + GNN/ML + trigger primitive generation</strong></p>
+<p>因此未来 detector electronics 更合适的研究对象不再是某一颗 ASIC 或某一块 FPGA 板，而是：</p>
+<p><strong>Sensor → FE ASIC → lpGBT / optical link → FPGA → GPU / CPU → DAQ</strong></p>
+<p>整条实时数据链。</p>
+<p>与此同时，ALICE ITS3 提醒了另一个同样重要的问题：当 ASIC 做到 wafer-scale 以后，<strong>FPC、供电、stitching、机械结构、辐照、qualification 和生产良率</strong>会迅速成为系统成败的决定因素。</p>
+</article>
+<footer>导出说明：正文按 2026-09-04 原对话保留。上标编号对应原文引用位置，同一引用使用同一编号；原对话读取结果未包含来源网址，因此引用暂不可点击。</footer>
+</main>
+</body>
+</html>

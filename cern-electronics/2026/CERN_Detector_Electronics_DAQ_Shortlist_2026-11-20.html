@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CERN_Detector_Electronics_DAQ_Shortlist_2026-11-20</title><style>body{font:16px/1.7 system-ui,"Noto Sans CJK SC",sans-serif;max-width:920px;margin:35px auto;padding:0 22px;color:#202b36}h1,h2{line-height:1.3}h2{margin-top:35px;border-bottom:1px solid #ddd;padding-bottom:8px}a{color:#0756aa}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px}</style></head><body><div role="navigation" style="max-width:1100px;margin:12px auto;padding:10px 16px;font:14px/1.6 system-ui,sans-serif;background:#f1f5fa;color:#172b44;border:1px solid #dce4ee;border-radius:8px"><a style="color:#245ca2" href="../index.html">CERN 周报总索引</a> · <a style="color:#245ca2" href="index.html">2026 年度索引</a> · <a style="color:#245ca2" href="/">科研信息进展汇总</a></div><pre style="white-space:pre-wrap"># CERN Detector Electronics &amp; DAQ R&amp;D Weekly Shortlist — 2026-11-20
+
+**检索窗口：2026-11-13 至 2026-11-20 08:30（CERN 时间）；基线：2026-11-13 周报。** 本期执行严格增量检索。11 月 18 日 CERN LHCC 学生海报专题出现多项新的工程材料，重点是 ALICE ITS3 高速链路、LHCb PCIe40 皮秒时钟、CMS DT/ME0/HGCAL 升级，以及 ATLAS ITk/LAr 质量验证。未核实的测试数字不予补造。
+
+## 1. ★★★★★ ALICE ITS3 MOSAIX 高速链路资格验证（11 月 18 日）
+
+**变化：** Nikolaus Juch（CERN/Graz University of Technology）在 LHCC 海报会上展示《Qualification of the MOSAIX High Speed Links for the ALICE ITS3 Upgrade》。相对 10 月 23 日已介绍的 MOSAIX 全尺寸芯片基本功能，本周新增焦点是**高速输出链路的资格验证**，而非重新介绍像素阵列。
+
+**工程意义：**需逐项核对 10.24 Gb/s 级 serializer 的眼图/BER、PRBS、时钟抖动、供电噪声、链路恢复和辐照条件；单次 PRBS 成功不等于多路链路在系统工作负载下全部验收。**先读：**海报中的测试拓扑、误码统计条件和 pass/fail 标准。当前仅核实报告题目与会议日期，未核实新的 BER 数值。
+
+## 2. ★★★★★ LHCb PCIe40 皮秒级时钟分配（11 月 18 日）
+
+**变化：** Volodymyr Svintozelskyi（CERN）提交《Picosecond-level Clock Distribution System with PCIe40 board for the LHCb Experiment》，并公开 `LHCCPosterFinal_Volodymyr_Svintozelskyi.pdf`。
+
+**工程意义：**PCIe40 不只是数据读出板，也可用于评估精密时钟分发。关键指标应区分 reference-clock jitter、板间同步 offset、长期漂移、重锁定后的确定性延迟与探测器总时间分辨率。**先读：**海报中的时钟拓扑、测试仪器、RMS/峰峰值定义及温度稳定性。未读取海报全文前不引用具体皮秒数值。
+
+## 3. ★★★★☆ CMS Drift Tube Phase-2：On-detector electronics 与 Minicrate（11 月 18 日）
+
+**变化：** INFN Padova 的 Arianna Pajola 报告 CMS DT 在探测器端电子学安装和 commissioning；RWTH Aachen 的 Nils Esper 同场提供《The Phase-2 Minicrate Electronics for the CMS Drift Tube System》PDF。INFN Bologna 另有 DT Phase-2 组装和测试站点的材料。
+
+**工程意义：**该升级链路的核心是前端时间数字化、光链路、慢控制和后端触发处理的分工。要检查 minicrate 供电、TDC channel mapping、时钟同步、光链路误码、机架/探测器端联调与批量 QA。**先读：**`poster_nils_esper.pdf` 与 Padova commissioning 摘要，再核对各站点测试程序。不能仅由安装报告标题推断全系统已完成 commissioning。
+
+## 4. ★★★★☆ CMS HGCAL：SPS 2026 MIP 标定与 Point 5 宇宙线 commissioning（11 月 18 日）
+
+**变化：** Gizem Gul Dincer（KIT）提供《HGCAL 2026 test beam MIP calibration at the SPS beamline and cosmic-muon commissioning at CMS Point 5》PDF；另有 Fermilab CE-H cassette 组装/commissioning 新报告。
+
+**工程意义：**这将束测单模块标定与实验点安装后的系统验证连接起来。重点核对 MIP calibration、pedestal/common-mode、channel mapping、temperature correction、trigger synchronization 和数据质量；不同地点测量的常数不能不加条件直接合并。**先读：**`poster@LHCC_HGCAL-Gizem.pdf` 中 SPS 与 Point 5 的测试条件及标定流程。此处不宣称未经核验的能量分辨率或通道良率。
+
+## 5. ★★★★☆ ATLAS ITk/LAr：模块生产质量与电子学串扰（11 月 18 日）
+
+**变化：** 新材料包括 BNL ITk Strip module assembly/testing、INFN Udine ITk Pixel QA/data reporting，以及 CERN Rafet Kavak 的《Evaluation of Detector and Electronics Cross-Talk in the ATLAS LAr Calorimeter》（附件 `ATL-LARG-SLIDE-2026-631.pdf`）。
+
+**工程意义：**这是两个不同但相互关联的生产问题：ITk 需要模块级追溯、阈值/噪声/坏道与装配一致性；LAr 需要区分探测器物理耦合和电子学链路串扰。**先读：**LAr 串扰测试方法与 ITk QA 追溯字段，避免把串扰幅度当作 ASIC 本征噪声。
+
+## 6. ★★★★☆ CMS BRIL：Apollo ATCA 板上在线像素聚类（11 月 18 日）
+
+**变化：** Jonathan Alexandus 报告《Online pixel clustering on Apollo ATCA boards: performance, validation, and test beam measurements for CMS-BRIL Phase 2 Inner Tracker Luminosity》。相较一般 FPGA 聚类算法讨论，本次将**板级验证与束测**列入同一新报告。
+
+**工程意义：**重点是聚类正确性、吞吐、BRAM/DSP、边界像素处理、pipeline latency 和 luminosity 数据质量。**先读：**海报的算法对照、硬件资源和 test-beam validation；没有核实数字前不引用聚类率或处理延迟。
+
+## INFN/IHEP 与固定来源状态
+
+**INFN：**本周明确的新工程材料包括 CMS DT（Padova/Bologna）、ATLAS ITk Pixel QA（Udine）及 ALICE3 CMOS-LGAD 初步结果（Bologna）。**IHEP：**轻量检查未确认 11 月 13–20 日期间新的 SALSA、CEPC ASIC 或 RoCEv2 硅/板级实测里程碑，因此不重复 10 月 CEPC2026。CERN DRD1/DRD7、EP-ESE、PS/SPS Users Meeting、FELIX/RPC、SRS/VMM 亦未发现足够可核验的新增重大工程条目。
+
+**下期候选：**11 月 16–20 日 FCC-ee Tracking &amp; PID Workshop 需待贡献附件可访问后逐项核对；11 月 27 日 CERN North Area 新型 straw-based beam profile monitor 讲座尚未举行，不计入本周结果。
+
+## Top 3 to read first
+
+1. **MOSAIX High Speed Links Qualification**：优先核对多路 serializer 的 BER、PRBS、辐照和链路恢复。
+2. **LHCb PCIe40 Picosecond-level Clock Distribution**：优先核对时钟抖动、同步偏移和重锁定确定性。
+3. **CMS HGCAL SPS MIP Calibration / Point 5 Commissioning**：优先核对束测与实验点之间的标定迁移和完整 DAQ 链。
+
+## Weekly technical trend assessment
+
+本周趋势是从**芯片功能演示走向链路、模块与实验点资格验证**：MOSAIX 关注 serializer；LHCb 关注 PCIe40 时钟；CMS DT/HGCAL 关注装机与标定；ATLAS 关注模块 QA 和串扰。下一步应把 `Sensor/ASIC → Clock/Power → Link/FPGA → DAQ → Calibration → Module/System QA` 的每一段分别设定可复核验收条件。海报标题不等于测试结果，具体性能数值需待 PDF 逐页核验。
+
+## 原始资料
+
+- CERN 2026-11-18 LHCC 学生海报会（含上述 PDF 附件）：https://indico.cern.ch/event/1739490/
+- CERN FCC-ee Tracking &amp; PID Workshop（2026-11-16 至 20）：https://indico.cern.ch/event/1660971/
+- CERN Detector Seminar 日历（North Area 11 月 27 日预告）：https://indico.cern.ch/category/84/
+</pre></body></html>

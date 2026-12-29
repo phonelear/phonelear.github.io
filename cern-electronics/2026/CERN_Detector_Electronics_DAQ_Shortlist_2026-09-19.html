@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>0919new — CERN Detector Electronics & DAQ Weekly Intelligence</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif;max-width:1160px;margin:35px auto;padding:0 30px;line-height:1.78;color:#202124}
+h1{font-size:30px}h2{margin-top:38px;border-bottom:2px solid #d8dee4;padding-bottom:8px}h3{margin-top:26px}
+.lead{background:#f6f8fa;border-left:5px solid #0969da;padding:16px 20px}.card{border:1px solid #d8dee4;border-radius:10px;padding:17px 20px;margin:15px 0}
+.chain{font-family:Consolas,monospace;background:#f6f8fa;padding:12px 15px;overflow:auto}.note{background:#fff8c5;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:15px 0}th,td{border:1px solid #d0d7de;padding:9px;vertical-align:top}th{background:#f6f8fa}
+a{color:#0969da;text-decoration:none}.small{color:#57606a;font-size:.93em}
+</style></head><body><div role="navigation" style="max-width:1100px;margin:12px auto;padding:10px 16px;font:14px/1.6 system-ui,sans-serif;background:#f1f5fa;color:#172b44;border:1px solid #dce4ee;border-radius:8px"><a style="color:#245ca2" href="../index.html">CERN 周报总索引</a> · <a style="color:#245ca2" href="index.html">2026 年度索引</a> · <a style="color:#245ca2" href="/">科研信息进展汇总</a></div>
+<h1>CERN Detector Electronics &amp; DAQ Weekly Intelligence</h1>
+<p><b>0919new｜2026-09-19｜扩展技术版</b></p>
+<p class="lead"><b>本周核心判断：</b>探测器电子学的工程重心正在同时发生三种迁移：从单芯片性能验证转向系统级 qualification；从项目专用板卡转向 MTCA.4/ATCA + FPGA/SoC + 统一 timing/firmware 的平台化；从“探测器完成后再设计 DAQ”转向在 detector concept 阶段共同定义 ReadOut/Trigger。对刚进入该领域的读者，本报告因此同时解释“系统是什么、这周发生了什么、工程上为什么重要”。</p>
+
+<h2>Part I — Executive Shortlist</h2>
+<div class="card"><h3>1. IHEP MicroTCA/ATCA：从高速数字板卡走向平台化仪器体系</h3>
+<p>9月14–17日 IHEP 举办 2026 MicroTCA/ATCA Workshop。议题包括 MicroTCA.4 Zynq UltraScale+ MPSoC digitizer、HEPS timing、CSNS-II embedded event receiver、ATCA ultra-low-latency fast-protection，以及 LLRF/BPM 等。它们的共同点不是某一块 FPGA 板，而是把高速 ADC/DAC、FPGA/SoC、时钟与事件系统、背板、管理、固件和控制软件组织成可复用平台。</p>
+<p class="chain">ADC / RF → AMC digitizer → Zynq UltraScale+ MPSoC → MTCA.4 backplane → timing/event → network/control</p>
+<p><b>工程意义：</b>对于探测器 DAQ，真正决定系统生命周期的往往不是 LUT 数量，而是 timing、数据接口、固件可维护性、模块互换、系统管理和器件 EOL 后的迁移能力。IHEP 的工作非常适合作为国产化高速采集平台与 CERN MicroTCA/ATCA 生态的比较对象。</p>
+<p><b>建议先读：</b>Nan Gan 的 Zynq UltraScale+ MPSoC digitizer；Peng Zhu 的 CSNS-II ultra-low-latency ATCA fast protection；再看 HEPS timing 与 CSNS-II event receiver。</p>
+<p><a href="https://indico.ihep.ac.cn/event/30092/timetable/?print=1&view=standard">Primary source — IHEP Workshop</a></p></div>
+
+<div class="card"><h3>2. ATLAS ITk/ITkPix：进入生产级 ASIC、模块与系统集成阶段</h3>
+<p>PIXEL2026 的 ATLAS 材料显示，ITk Pixel 的问题已从“RD53/ITkPix 是否达到设计指标”转向“约万级模块如何稳定生产、测试、供电、冷却和读出”。CERN负责的 Outer Barrel 模块采用 150 μm n-in-p planar sensor、50 μm pixel pitch，四颗 ITkPixV2 与传感器 bump-bond 成 bare module，之后再完成 flex、Al wedge wirebond、Parylene 高压保护、carbon-fibre protection 与 thermally conductive graphite cell 等集成。</p>
+<p class="chain">Pixel sensor → ITkPixV2 (RD53 family) → flex/module → serial power & services → optical/readout → FELIX/TDAQ</p>
+<p>其中 production FE 在 <b>228 MeV proton beam、nominal data rate</b> 条件下的 SEU 研究非常关键。SEU 不只是“寄存器翻一位”；若影响状态机、链路或控制逻辑，可能造成数据流停止，需要 reset/reconfiguration 才恢复，因此必须研究 upset cross-section、故障模式、恢复机制和 dead-time。</p>
+<p><a href="https://indico.cern.ch/event/1519426/contributions/">Primary source — PIXEL2026 contributions</a></p></div>
+
+<div class="card"><h3>3. CMS：Inner Tracker system test + DT 新电子学开始获得真实 cosmic signals</h3>
+<p>CMS Phase-2 Inner Tracker system tests 把 final modules、代表性机械结构、低温 CO₂ cooling、serial powering、grounding、readout/services 放在同一环境中验证。这种测试比单独测 ASIC 更接近最终实验运行，因为电源阻抗、地回路、冷却能力、sensor leakage、FE power 和 thermal runaway 会相互耦合。</p>
+<p>与此同时 CERN 9月17日公布 CMS Drift Tube (DT) LS3 electronics upgrade 已开始安装。到 2028 年，barrel 的 250 个 muon chambers 将换装新的 mini-crate electronics；新板卡以 ns 级精度数字化 DT 信号并通过高速光链路送往 backend。首个装有新电子学的 DT chamber 已记录到 cosmic-muon real signals。</p>
+<p class="chain">DT chamber → new mini-crate digitization/control → high-speed optical link → backend → HL-LHC trigger</p>
+<p><a href="https://home.cern/science/long-shutdown-3/">Primary source — CERN LS3</a></p></div>
+
+<div class="card"><h3>4. LHCb：Upgrade-II MAPS 与 full-rate DAQ 应作为一个整体跟踪</h3>
+<p>9月14–18日 LHCb Week 把 VELO、UT、RICH、SciFi、CALO、MUON 和 ONLINE 放在同一个 Detector Projects 序列中。PIXEL2026 同时公开了 Upgrade-II MAPS-based Upstream Pixel Tracker：目标最大 hit rate 约 80 MHz/cm²，辐照要求最高约 3×10¹⁵ n<sub>eq</sub>/cm²、约190 MRad TID，并要求 25 ns 内 >99% in-time efficiency。</p>
+<p class="chain">MAPS / detector FE → full-rate links → PCIe40-class readout → Event Builder → Allen/HLT1 GPU → HLT2</p>
+<p>对新人而言，LHCb 的价值在于它是理解“尽量取消传统硬件触发、让更多数据进入软件实时处理”的代表性实验。</p>
+<p><a href="https://indico.cern.ch/event/1696594/timetable/">Primary source — LHCb Week</a></p></div>
+
+<div class="card"><h3>5. ALLEGRO：ReadOut &amp; Trigger 已在 detector-concept 阶段成为独立工作组</h3>
+<p>9月17日 ALLEGRO General Meeting 中，ReadOut & Trigger 与 Inner Detector、ECAL、HCAL、Muon 并列汇报；ReadOut & Trigger speakers 来自 Université de Genève 和 CERN，Muon 还包括 INFN。这个组织结构本身就是重要信号：未来 e⁺e⁻ collider 在概念设计阶段就必须同时定义 channel count、data rate、buffering、clock/time distribution、link、trigger/streaming 和 online computing。</p>
+<p><a href="https://indico.cern.ch/event/1716681/">Primary source — ALLEGRO</a></p></div>
+
+<h2>Part II — ATLAS Electronics 专题</h2>
+<h3>2.1 ITk Pixel 为什么是本周 ATLAS 的主线</h3>
+<p>HL-LHC 会显著提高 luminosity、occupancy、radiation level 和 bandwidth demand。ATLAS 因而用全硅 ITk 替代现有 Inner Detector。ITk Pixel 约 13 m²，采用 RD53 系列 readout chip，并首次大规模引入 serial powering 以减少供电线缆和材料。</p>
+<p>对电子学而言，serial powering 改变了传统“每模块独立低压供电”的思路。它降低 cable mass，但使模块之间的电源完整性、故障隔离、ground reference、shunt/LDO 行为以及 service integration 更重要。因此 ITk 的 production-grade local support 不应只理解成机械结构，而是<b>机械—冷却—供电—高速数据的共同载体</b>。</p>
+
+<h3>2.2 ITkPix nominal-rate SEU：为什么比静态辐照更有意义</h3>
+<p>PIXEL2026 报告明确针对 production FE 在 nominal data rate 下做 228 MeV proton irradiation。HL-LHC 最内层环境中 hit rate 极高，报告摘要给出最高可到约 240 hits/FE/trigger。数字逻辑一边高速处理真实/模拟数据流，一边遭受粒子辐照，才是最接近运行条件的 SEU qualification。</p>
+<table><tr><th>关注点</th><th>工程问题</th></tr>
+<tr><td>Configuration bits</td><td>翻转后阈值、mask、bias、link configuration 是否变化？如何 scrub/refresh？</td></tr>
+<tr><td>State machine / control</td><td>SEU 是否会进入非法状态并阻塞 readout？watchdog/reset 能否局部恢复？</td></tr>
+<tr><td>High-rate datapath</td><td>错误是否只丢失少量 hits，还是传播到 packet/link level？</td></tr>
+<tr><td>System recovery</td><td>恢复动作需要 chip reset、module reset 还是上层 DAQ intervention？对应 dead-time 多大？</td></tr>
+</table>
+<p><b>本周阅读优先级：</b>先读 SEU study，再读 ITk Pixel production/local-support 报告，最后把问题映射到 FELIX/TDAQ：前端故障如何被 backend 检测、隔离和恢复。</p>
+
+<h3>2.3 HGTD：ATLAS 的另一条高速前端路线</h3>
+<p>HGTD 使用 LGAD，在前向区给轨迹增加约 30 ps/track 的时间维度，约 370 万通道。它说明未来读出并不只追求“更多 channel”，还要把 precision timing 引入前端。对 ASIC 设计者，关键是低 jitter analog front-end、discriminator、TDC/time encoding、radiation tolerance 和 power density 的共同约束。</p>
+
+<h3>2.4 本周 FELIX/RPC/NSW/TTC 状态</h3>
+<p class="note">本周检索窗口内没有发现足以作为“新进展”单独展开的公开 FELIX、RPC、NSW 或 TTC 技术报告，因此本期不重复旧材料。后续仍将它们保持为 ATLAS 固定扫描项；一旦出现新的 firmware release、board commissioning、beam/system test、ASIC qualification 或 integration note，再恢复详细展开。</p>
+
+<h2>Part III — CMS Electronics 专题</h2>
+<h3>3.1 Inner Tracker：从 component test 到 system qualification</h3>
+<p>CMS Phase-2 Inner Tracker system tests 的价值在于把 final modules 放到代表性结构和低温 CO₂ cooling 条件中，联合验证 powering、readout、grounding 和 services。对于硅探测器，温度升高会增加 leakage current，leakage 又增加热负荷，形成正反馈，因此 thermal-runaway margin 是最终 detector safety 的核心参数之一。</p>
+<p class="chain">Sensor leakage ↔ module temperature ↔ FE power ↔ CO₂ cooling ↔ mechanical thermal path</p>
+<p>这类测试对任何自研探测器电子学都有直接借鉴意义：最终 qualification checklist 不应只有 ENC、gain、linearity、ADC/TDC，而应增加 grounding、cabling、power distribution、thermal interface、clock/link BER 和 failure recovery。</p>
+
+<h3>3.2 CMS DT：LS3 期间开始安装新 muon electronics</h3>
+<p>CERN 9月17日 LS3 更新给出了本周非常具体的新进展：CMS barrel 250 个 DT chambers 将在 2028 年前全部装备新 mini crates；板卡负责读出和控制，以 ns 级时间精度数字化 muon signals，并通过高速 optical links 送至 backend。第一套新电子学已经利用 cosmic rays 记录真实信号。</p>
+<p>这意味着项目已经从 prototype/qualification 进入 installation/commissioning。后续值得跟踪的参数包括 TDC architecture、optical-link protocol/rate、backend board、clock/trigger distribution、slow control、同步标定和 cosmic commissioning 数据质量。</p>
+
+<h3>3.3 HGCAL：继续作为 FPGA trigger/ML 长期线</h3>
+<p>本周没有新的 HGCAL 硬件报告需要重复，但该项目仍是研究“前端压缩/trigger-cell → FPGA trigger primitives → backend processing”的重要案例。后续只在出现新 firmware、board、beam test 或 ML/FPGA implementation result 时展开。</p>
+
+<h2>Part IV — ALICE &amp; LHCb DAQ 专题</h2>
+<h3>4.1 ALICE：continuous readout + heterogeneous computing</h3>
+<p>ALICE 的核心特色是把高数据率 detector readout 与在线重建深度结合。9月9日 O² hardware-accelerator meeting 仍在推进 TPC ML clustering、GPU parameter optimization、efficient data structures、TPC clusterization/OpenCL 和 ITS tracking。这表明 DAQ 的“后端”已不仅是把数据存盘，而是在 online farm 中进行高强度 reconstruction/compression。</p>
+<p class="chain">Detector FE → CRU/readout → O² data flow → EPN/GPU → online reconstruction/compression → storage/analysis</p>
+<p>PIXEL2026 同时有 ITS3 MOSAIX system qualification 和 wafer-scale MAPS design lessons。MOSAIX 的价值在于把 sensor、on-chip readout、large-area stitching、power/data distribution 与 ultra-low-mass mechanics 更紧密地结合，是未来 vertex detector electronics 的另一种路线。</p>
+
+<h3>4.2 LHCb：从 PCIe readout 到 GPU trigger</h3>
+<p>LHCb 是理解 software-trigger architecture 的典型案例。其技术主线可以用“full-rate detector readout → PCIe-based backend → event building → Allen GPU HLT1 → HLT2”来理解。9月14–18日 LHCb Week 同时安排各 detector projects 与 ONLINE，适合后续逐项建立 detector-specific FE 到 common DAQ 的接口表。</p>
+<p>Upgrade-II 的 MAPS-based Upstream Pixel Tracker 则进一步提高前端要求：高 hit rate、高 TID/NIEL、25 ns in-time efficiency，使 sensor architecture、on-chip sparsification、serializer/link 和 cooling/power 必须共同设计。</p>
+
+<h2>Part V — SPS / NA / MPGD / Beam Test 专题</h2>
+<h3>5.1 AMBER GEM：SRS/VMM 从 triggered 向 streaming 演进</h3>
+<p>MPGD2026 材料指出，AMBER planar GEM tracking 的 readout 已因 streaming requirement 重新设计：采用 custom FPGA-based readout board + SRS VMM hybrid。这里最值得关注的不是“用了 FPGA”，而是 streaming architecture 对 buffer、timestamp、zero suppression、link bandwidth 和 firmware flow-control 的重新要求。</p>
+<p class="chain">GEM → VMM3a/SRS hybrid → custom FPGA aggregation → streaming packets/timestamps → DAQ</p>
+
+<h3>5.2 VMM3a 在不同 MPGD 项目中的复用</h3>
+<p>MPGD2026 还展示了多种 VMM3a-SRS 应用，包括 Micromegas/TPC 与 MPGD-HCAL。部分未来 muon detector 方案选择 VMM3a，公开材料给出可调 dynamic range 62 fC–2 pC、sub-2.5 ns timing；最终 readout 架构设想为 128-channel streaming front-end board，由 FPGA 聚合多颗 VMM3a，以 zero-suppressed timestamped mode 输出。</p>
+<p>这正是值得持续跟踪 SRS/eFEC 的原因：VMM3a 已不只是“实验室读出 ASIC”，而逐步被放进更接近实验运行的 streaming architecture。</p>
+
+<h3>5.3 IDEA µ-RWELL 与 INFN</h3>
+<p>IDEA muon µ-RWELL R&D 同时比较 TIGER 与 APV-25 front-end，并在 CERN SPS beam test 验证 detector/electronics；目标还包括用 simulation 指导 dedicated ASIC。它适合作为“先用成熟 ASIC 比较 detector response → 再定义专用 ASIC”的研发方法案例。</p>
+
+<h2>Part VI — DRD &amp; Next-generation ASIC/FPGA</h2>
+<p>DRD7 是本报告以后必须长期跟踪的电子学主线。它不是替其他 DRD 做公共电子学服务，而是针对低 TRL、潜在颠覆性的 electronics technology 建立协作。</p>
+<table><tr><th>技术轴</th><th>为什么值得关注</th></tr>
+<tr><td>100 Gbit/s+ / silicon photonics</td><td>电链路功耗和带宽密度接近瓶颈，光互连可能进一步靠近前端。</td></tr>
+<tr><td>eFPGA / RISC-V SoC</td><td>把可编程控制、数据处理甚至自适应算法推进 ASIC/FE 内部。</td></tr>
+<tr><td>4D/5D electronics</td><td>除了位置/能量，还同时处理高精度时间等信息，增加 ADC/TDC 与同步要求。</td></tr>
+<tr><td>Direct FE-to-DAQ</td><td>减少传统 backend 层级，改变数据汇聚、协议和故障边界。</td></tr>
+<tr><td>High-performance ADC/TDC</td><td>决定 timing、dynamic range、power/channel 和 digital bandwidth。</td></tr>
+<tr><td>Extreme environments</td><td>辐照、低温、超低噪声使普通 COTS/CMOS design rule 不够。</td></tr>
+<tr><td>3D integration</td><td>sensor/analog/digital/memory 纵向集成，可能改变 pixel pitch 与功能密度。</td></tr></table>
+<p>本周 ALLEGRO ReadOut & Trigger WG 的出现，与 DRD7 形成上下游关系：DRD7 研究可用的下一代电子学技术，future detector concept 则开始定义这些技术最终需要满足的 system requirements。</p>
+
+<h2>Part VII — INFN / IHEP Collaboration Watch</h2>
+<h3>7.1 IHEP：本周最活跃的电子学平台化线</h3>
+<p>IHEP Workshop 把 HEPS、CSNS/CSNS-II、Linac、timing、LLRF、BPM 和 fast protection 放在统一 MicroTCA/ATCA 框架中。这里建议以后不只记录“某人做了某板”，而要持续画出合作图：IHEP/CSNS/HEPS 的应用需求 ↔ DESY 等机构的 MicroTCA 生态经验 ↔ 国内高校/研究所 ↔ commercial vendors。</p>
+
+<h3>7.2 INFN：跨 ATLAS、IDEA、future detector 的横向角色</h3>
+<p>INFN Milano 参与 ITkPix SEU qualification；9月16日 IDEA Dual-Readout meeting 中，EU testbeam analysis 由 Università degli Studi e INFN Milano 报告，EU activities 由 INFN Pavia 等推进；9月17日 ALLEGRO Muon WG 也有 INFN speaker。对 INFN 的跟踪因此应按“ASIC/FE、beam test、calorimetry、muon/future detector”横向组织，而不是单列成一个实验。</p>
+
+<h2>Part VIII — Top 3 to Read First</h2>
+<ol><li><b>IHEP MicroTCA.4 Zynq UltraScale+ MPSoC digitizer + ATCA fast protection</b>：最适合学习 FPGA/SoC 高速采集平台如何从板级走向系统级。</li>
+<li><b>ATLAS ITkPix nominal-data-rate SEU + production module chain</b>：最适合学习生产级 radiation-tolerant FE ASIC 的 failure/recovery/QA 问题。</li>
+<li><b>CMS Inner Tracker system test + DT LS3 electronics commissioning</b>：一个展示 system qualification，一个展示真正 installation/commissioning，组合起来能看到“从实验室到实验”的完整后半程。</li></ol>
+
+<h2>Part IX — Engineering Trend Assessment</h2>
+<p><b>趋势 1：Chip qualification → System qualification。</b>未来报告要同时看真实 data rate、irradiation、power、ground、cooling、mechanics、link 和 recovery。</p>
+<p><b>趋势 2：Board-centric → Platform-centric。</b>MTCA.4/ATCA、FPGA/SoC、timing、firmware framework、management/software 和 lifecycle 共同决定系统价值。</p>
+<p><b>趋势 3：Trigger/DAQ 前移。</b>ALLEGRO 已在 detector-concept 阶段建立 ReadOut & Trigger WG，说明 channel/data-rate/online-computing constraints 会反过来影响 detector segmentation 和 FE architecture。</p>
+<p><b>趋势 4：Streaming + heterogeneous computing。</b>AMBER/VMM streaming、ALICE O²/GPU、LHCb Allen 分别从不同方向表明传统“trigger 后读出、CPU 后处理”的边界继续变化。</p>
+
+<h2>给新入门科研人员的阅读方法</h2>
+<p>阅读任何 detector-electronics 报告时，建议先画出下面这条链，再把报告中的参数填进去：</p>
+<p class="chain">Sensor → Analog FE → ADC/TDC/discriminator → buffering/zero suppression → serializer/link → FPGA/SoC → Event Builder → GPU/CPU → storage</p>
+<p>然后补充四条横向约束：<b>Power、Clock/Timing、Radiation、Cooling/Mechanics</b>。这样即使面对 ATLAS、CMS、ALICE、LHCb、SPS/MPGD 或未来 collider，也能用同一套工程语言理解。</p>
+
+<h2>Primary-source index</h2>
+<ul>
+<li><a href="https://indico.ihep.ac.cn/event/30092/timetable/?print=1&view=standard">IHEP 2026 MicroTCA/ATCA Workshop</a></li>
+<li><a href="https://indico.cern.ch/event/1519426/contributions/">PIXEL2026 contribution list</a></li>
+<li><a href="https://indico.cern.ch/event/1519426/timetable/?view=standard">PIXEL2026 timetable/materials</a></li>
+<li><a href="https://home.cern/science/long-shutdown-3/">CERN Long Shutdown 3 updates</a></li>
+<li><a href="https://indico.cern.ch/event/1696594/timetable/">LHCb Week Vilnius</a></li>
+<li><a href="https://indico.cern.ch/event/1716681/">ALLEGRO Detector Concept General Meeting</a></li>
+<li><a href="https://indico.cern.ch/event/1727563/">ALICE Software for Hardware Accelerators</a></li>
+<li><a href="https://indico.cern.ch/event/1473492/timetable/?view=standard_inline_minutes">MPGD2026</a></li>
+<li><a href="https://indico.cern.ch/event/1729014/">IDEA Dual-Readout Meeting</a></li>
+<li><a href="https://indico.cern.ch/event/1542844/contributions/6830426/">DRD overview / DRD7 electronics</a></li>
+</ul>
+<p class="small">Generated 2026-09-19. This “0919new” edition intentionally keeps the new nine-part structure while restoring the technical depth of the earlier CERN Shortlist and ATLAS专题简报.</p>
+</body></html>

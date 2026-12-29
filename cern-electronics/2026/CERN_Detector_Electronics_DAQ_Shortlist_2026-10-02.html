@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CERN Detector Electronics &amp; DAQ R&amp;D Weekly Shortlist — 2026-10-02</title>
+<style>
+:root{color-scheme:light;--ink:#182330;--muted:#5d6b78;--line:#d7e0e8;--accent:#175a91}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:var(--ink);font:16px/1.75 "Noto Sans SC","Microsoft YaHei",Arial,sans-serif}
+main{max-width:900px;margin:0 auto;padding:48px 56px 72px;background:#fff;box-shadow:0 4px 28px #1b355010}
+h1{font-size:2rem;line-height:1.3;margin:0 0 1.4rem;border-bottom:3px solid var(--accent);padding-bottom:1rem}
+h2{font-size:1.4rem;line-height:1.45;margin:2.8rem 0 1rem;color:#163f63}
+p{margin:0 0 1.1rem}ol{padding-left:1.6rem;margin:0 0 1.25rem}li{margin:.45rem 0}
+a{color:var(--accent);overflow-wrap:anywhere}a:hover{text-decoration-thickness:2px}
+strong{font-weight:700}code{font-family:Consolas,monospace;background:#edf3f8;padding:.08em .3em;border-radius:3px}
+hr{border:0;border-top:1px solid var(--line);margin:2.2rem 0}
+.citation{color:var(--muted);font-size:.68em;vertical-align:super;margin-left:.15em}
+@media(max-width:700px){main{padding:26px 20px 48px}h1{font-size:1.6rem}h2{font-size:1.2rem}}
+@media print{body{background:#fff}main{box-shadow:none;max-width:none;padding:0}a{color:inherit}}
+</style>
+</head>
+<body><div role="navigation" style="max-width:1100px;margin:12px auto;padding:10px 16px;font:14px/1.6 system-ui,sans-serif;background:#f1f5fa;color:#172b44;border:1px solid #dce4ee;border-radius:8px"><a style="color:#245ca2" href="../index.html">CERN 周报总索引</a> · <a style="color:#245ca2" href="index.html">2026 年度索引</a> · <a style="color:#245ca2" href="/">科研信息进展汇总</a></div>
+<main>
+<h1>CERN Detector Electronics &amp; DAQ R&amp;D Weekly Shortlist — 2026-10-02</h1>
+<p>本周继续采用<strong>严格增量检索</strong>。以 2026-09-25 shortlist 为基线，没有重新分析上周已经覆盖的 Timepix4 TSV、DRD3/DRD7 3D integration、SPARC 和 FoCal/HGCROC3。本周真正值得深入的新量主要集中在 <strong>DRD7.1b 下一代探测器供电、ALICE O²/GPU 实际运行瓶颈、IHEP/CEPC CHiR1.1 与 ITK module、以及 CERN detector controls</strong>。</p>
+<h2>1. DRD7.1b：下一代探测器供电进入多机构技术更新阶段</h2>
+<p>10 月 2 日，CERN DRD7.1b 举行新一轮 technical meeting，集中安排 CERN+University of Udine、RWTH Aachen、TU Graz、TalTech、ITA、INFN Milano 和 FH Dortmund 的技术更新。<sup class="citation">1</sup></p>
+<p>这次会议页面目前还没有公开足够详细的新 slides，因此本期<strong>不虚构新的效率、噪声或辐照数字</strong>。但它确认了 DRD7.1b 各技术路线仍在并行推进。为了理解这次更新，有必要回看今年 7 月公开的项目架构——这是本周唯一有意回访的旧材料，因为它给出了今天这些 technical updates 的系统背景。</p>
+<p>DRD7.1b 的 parallel powering 路线大致是：</p>
+<p><strong>48 V → GaN DC-DC → intermediate voltage → 28 nm CMOS on-chip converter → ~0.9 V FE</strong></p>
+<p>其中 CERN 研究 GaN converter，TalTech 探索另一种 single-stage topology；FH Dortmund 和 CERN–UniUD 分别研究 28 nm CMOS 第二级转换。RWTH Aachen 则把 bPOL48V 集成到 CMS Phase-2 Outer Tracker module，重点研究 DC-DC 对 detector noise 的影响。<sup class="citation">2</sup></p>
+<p>Serial powering 则是：</p>
+<p><strong>48 V → GaN constant-current source → serial module chain → 28 nm Shunt-LDO</strong></p>
+<p>ITA 负责 COTS/GaN constant-current source；FH Dortmund 开发下一代 28 nm Shunt-LDO；INFN Milano + University of Milan 建立 serial-powered monolithic-pixel demonstrator。<sup class="citation">3</sup></p>
+<p>这条线非常值得长期跟，因为未来高颗粒度 detector 的供电问题已经不能只比较 DC-DC efficiency，而要同时考虑 <strong>48 V distribution、GaN switching、EMI、radiation tolerance、cable mass、grounding、module noise 和片上 regulation</strong>。</p>
+<p><strong>Read first：</strong>先看本周 DRD7.1b agenda，再回看 Vertex2026 的 architecture overview；等本次 technical slides 上传后，重点核验 converter efficiency、switching frequency、conducted/radiated noise、radiation qualification 和 demonstrator 状态。</p>
+<p><a href="https://indico.cern.ch/event/1516895/?utm_source=chatgpt.com">DRD7.1b — 2 October technical meeting</a></p>
+<hr>
+<h2>2. ALICE O²/GPU：TPC time-series 已造成约 20% EPN 性能损失</h2>
+<p>这是本周最具体、最值得读的 DAQ/online-computing 更新。</p>
+<p>9 月 30 日 ALICE Software for Hardware Accelerators meeting 明确报告：async reconstruction 的 pp workflow 当前限制因素已经变成 <strong>TPC time series</strong>，它产生 backpressure，造成大约 <strong>20% EPN performance loss</strong>。团队已经启用 multi-threading，并准备重新优化 16-core CPU，以及 16-core CPU + generic NVIDIA/AMD GPU 配置。<sup class="citation">5</sup></p>
+<p>这很有意思，因为瓶颈已经不再简单是：</p>
+<p><strong>“GPU 算得够不够快？”</strong></p>
+<p>而变成：</p>
+<p><strong>TPC producer → CPU threads → memory layout → GPU → EPN workflow</strong></p>
+<p>整个链路的流量平衡问题。</p>
+<p>同时，ALICE 正在整理 CUDA/ROCm 双栈。<code>ALIBUILD_O2_FORCE_GPU=build</code> 已进入 CI；SLC10 GPU CI 已经能够使用这一模式；ROCm 10 完成初步验证，CUDA 13.4 也进入后续升级计划。<sup class="citation">6</sup></p>
+<p>更值得 FPGA/GPU 工程人员注意的是 SectorTracker 的 SoA 优化结果。当前一些 global-memory loads 平均只实际使用一个 32-byte sector 中约 <strong>4.4 bytes</strong>；由于不同 tracklet length 和条件分支，部分 kernel 的 active warps 只有大约 <strong>29%</strong>，另一些甚至约 <strong>8%</strong>。下一步明确准备通过：</p>
+<p><strong>warp 内线程处理相同行 → track 按长度排序 → kernel launch 前确定 active threads</strong></p>
+<p>来改善 coalescing 和 warp divergence。<sup class="citation">7</sup></p>
+<p>这类材料对理解 ALICE O² 很重要：O² 已经不是传统意义上的“DAQ software”，而是一个 <strong>DAQ + reconstruction + heterogeneous computing system</strong>。</p>
+<p><strong>Read first：</strong>会议中的 Async reconstruction 和 Efficient Data Structures 两部分；优先看 20% backpressure、SoA/AoS、memory coalescing、warp occupancy，以及 CUDA/ROCm CI。</p>
+<p><a href="https://indico.cern.ch/event/1735846/?utm_source=chatgpt.com">ALICE Software for Hardware Accelerators — 30 September</a></p>
+<hr>
+<h2>3. IHEP/CEPC CHiR1.1：低压击穿问题消失，可以开始高偏压 C–V</h2>
+<p>9 月 29 日，Institute of High Energy Physics CEPC Silicon Inner Tracker meeting 上传了新的 <strong>CHiR1.1 IV/CV test</strong>。</p>
+<p>CHiR1.1 继承 CHiR1.0 的设计，但采用 regular FAB low-resistance P-type wafer，主要目的就是检查 CHiR1.0 上观察到的 low-voltage-breakdown 是否来自 wafer/process 条件，而不是版图本身。<sup class="citation">10</sup></p>
+<p>新的实测非常有价值：</p>
+<p><strong>HV–NR leakage ≈ 10 pA</strong></p>
+<p><strong>GR1–NR leakage ≈ 10 pA</strong></p>
+<p><strong>breakdown ≈ 80 V</strong></p>
+<p>而且 split #14、#15、#17、#19 表现相近。P nodes 之间的 ohmic connection 恢复，N nodes 之间的 isolation 也恢复，原来的 HV–NR low-voltage breakdown 消失。<sup class="citation">11</sup></p>
+<p>因此团队第一次能够把 C–V 扫描推进到 <strong>0–78 V</strong>。初步结果已经观察到 depletion，但在接近约 80 V breakdown 时仍然没有达到 full depletion；目前结果还没有做 parasitic-capacitance offset correction。<sup class="citation">12</sup></p>
+<p>这属于非常明确的<strong>工程状态变化</strong>，所以本周值得进入 shortlist。</p>
+<p>对于 HVCMOS/MAPS：</p>
+<p><strong>substrate bias ↑ → depletion depth ↑ → charge collection ↑ → timing/radiation performance 改变</strong></p>
+<p>因此 breakdown voltage 与 depletion depth 是芯片设计的重要系统参数，而不是单纯的工艺测试数据。</p>
+<p><strong>Read first：</strong>CHiR1.1 IV/CV PDF 第 2–11 页；重点比较不同 split，然后等待 parasitic correction 后的正式 C–V。CHiR1.0 的问题仍在调查，因此目前还不能简单断言所有问题都来自 wafer。</p>
+<p><a href="https://indico.ihep.ac.cn/event/31081/?utm_source=chatgpt.com">CEPC Silicon Inner Tracker meeting — 29 September</a></p>
+<hr>
+<h2>4. CERN detector controls：OPC UA 开始进入 Next Generation Controls 架构讨论</h2>
+<p>9 月 29 日 CERN 专门举行 OPC-UA / Next Generation Controls meeting，并上传 current-usage 材料。</p>
+<p>CERN 明确说明，目前 OPC UA 的应用主要集中在 <strong>detector controls 和 technical infrastructure systems</strong>，这些应用已经比较成功，短期内预计进一步扩大；长期则把 OPC UA 列为 Next Generation Controls middleware backbone 的候选技术之一。<sup class="citation">14</sup></p>
+<p>这一项表面上不像 ASIC/FPGA，但其实值得纳入电子学 shortlist。</p>
+<p>大型实验真正的系统是：</p>
+<p><strong>Event data path + Slow control + Configuration + Alarm + Interlock + Monitoring + Historization</strong></p>
+<p>OPC UA 不只是一个 Ethernet protocol。IEC 62541 同时定义 client/server、PubSub、security/session、information modelling、alarms/conditions 等机制。设备还可以通过 standardized information model 暴露结构化语义。<sup class="citation">15</sup></p>
+<p>如果这一方向在 NGC 中继续推进，那么未来 detector electronics 的控制接口可能逐步从：</p>
+<p><strong>项目私有寄存器 + 私有协议</strong></p>
+<p>走向：</p>
+<p><strong>embedded/FPGA/PLC gateway → OPC UA information model → common controls middleware</strong></p>
+<p>这对 FPGA/MCU slow-control firmware、WinCC OA integration、设备维护和长期生命周期都有影响。</p>
+<p><strong>Read first：</strong>CERN current-usage presentation，再看 NGC interoperability requirements；电子学人员重点关注 PubSub latency、certificate/security、device information model，以及 FPGA/embedded gateway 应该放在哪一层。</p>
+<p><a href="https://indico.cern.ch/event/1715688/?utm_source=chatgpt.com">CERN OPC-UA / Next Generation Controls workshop</a></p>
+<hr>
+<h2>5. CEPC ITK module：55 nm HVCMOS 从芯片研发进入 14-chip module prototyping</h2>
+<p>同一个 9 月 29 日 CEPC ITK meeting 还新增了 <strong>Module prototyping</strong>。</p>
+<p>full-size sensor 目前尚未完全到位，因此团队先使用与最终芯片几何尺寸和材料组成相近的 dummy sensors，建立装配流程，同时设计专用 assembly tooling。会议已经上传 module-prototyping presentation。<sup class="citation">17</sup></p>
+<p>这里有必要回访 CEPC detector design，因为 module prototyping 是它的新实现阶段。</p>
+<p>CEPC ITK 的设计中，一个 module 包含 <strong>2 × 7 monolithic HV-CMOS pixel sensors</strong>；sensor backside 粘接到 FPC，FPC 上包括 DC-DC converter 和 data-aggregation chip。多个 module 再组成 stave，stave 中还有 cooling tubes、long FPC、data-link chip、optical converter 和 DC-DC。<sup class="citation">18</sup></p>
+<p>所以系统链实际上是：</p>
+<p><strong>55 nm HVCMOS sensor<br>
+→ module FPC<br>
+→ DC-DC<br>
+→ data aggregation<br>
+→ stave FPC<br>
+→ data-link chip<br>
+→ optical converter<br>
+→ off-detector DAQ</strong></p>
+<p>dummy module 的意义就是在真正 full-size silicon 大量到货前，把 <strong>glue、planarity、alignment、FPC routing、power cable、thermal interface、mechanical tolerance 和 assembly yield</strong> 提前验证。</p>
+<p>这也是我们以后判断 detector ASIC 项目的一个重要原则：<strong>tape-out 成功远不是 detector electronics 项目的结束。</strong></p>
+<p><strong>Read first：</strong>本周 Module prototyping；随后对照 CEPC detector design，把 sensor/FPC/DC-DC/aggregation/optics/cooling 的接口整理成一张 module/stave architecture 表。</p>
+<p><a href="https://indico.ihep.ac.cn/event/31081/?utm_source=chatgpt.com">CEPC ITK meeting and module-prototyping materials</a></p>
+<h2>ATLAS / CMS / LHCb / SPS-NA-MPGD 增量状态</h2>
+<p>本周轻量检查没有发现相对于上一成功 shortlist 具有足够工程状态变化的新公开 <strong>ATLAS FELIX/RPC/TTC、CMS Phase-2 detector electronics、LHCb readout/DAQ 或 SPS/NA/MPGD/VMM-SRS</strong> 材料。</p>
+<p>因此本周没有重新讲 ITkPix SEU、CMS system tests、LHCb full-rate chain 或 VMM streaming。后续仍坚持：只有出现 <strong>新 slides/files、ASIC/board revision、firmware release、beam-test result 或 commissioning 状态变化</strong>时才重新展开。</p>
+<h2>Top 3 to read first</h2>
+<ol>
+<li><strong>ALICE O²/GPU — 30 Sep</strong>：本周信息密度最高，包含约 20% EPN performance loss、TPC backpressure、SoA/coalescing/warp divergence，以及 CUDA/ROCm CI。<sup class="citation">20</sup></li>
+<li><strong>CEPC CHiR1.1 IV/CV</strong>：从 CHiR1.0 low-voltage breakdown 推进到约 80 V breakdown 和 0–78 V C–V，是明确的芯片/工艺进展。<sup class="citation">21</sup></li>
+<li><strong>DRD7.1b — 2 Oct</strong>：48 V/GaN、28 nm on-chip regulation、serial powering 和 module-level noise validation，是未来 detector power architecture 的核心工程线。<sup class="citation">22</sup></li>
+</ol>
+<h2>Weekly technical trend assessment</h2>
+<p>本周共同主题可以概括为：</p>
+<p><strong>系统瓶颈正在从“单一器件性能”转向“接口与耦合”。</strong></p>
+<p>ALICE 的瓶颈出现在 TPC producer、CPU、GPU、memory layout 和 EPN workflow 之间；CEPC CHiR 把 wafer/process、guard ring、高压和 depletion 联系起来；DRD7.1b 把 48 V、GaN、on-chip regulator、EMI/noise 和 module integration 放进一个系统；OPC UA 则把 slow-control protocol 提升到了跨设备语义和 middleware architecture。</p>
+<p>因此后续 shortlist 会继续按这条完整工程链来判断新技术：</p>
+<p><strong>Sensor/ASIC → Power &amp; Bias → Clock/Control → Data Link → FPGA/GPU → DAQ/Online → Slow Control → Thermal/Mechanical</strong></p>
+<p>而不是只比较 ASIC 或 FPGA 的单项指标。</p>
+<p>本周同内容 UTF-8 HTML 已生成：</p>
+<p><sup class="citation">24</sup><a href="./CERN_Detector_Electronics_DAQ_Shortlist_2026-10-02.html">下载 CERN_Detector_Electronics_DAQ_Shortlist_2026-10-02.html</a></p>
+</main>
+<script type="text/plain" id="source-markdown"># CERN Detector Electronics & DAQ R&D Weekly Shortlist — 2026-10-02
+
+本周继续采用**严格增量检索**。以 2026-09-25 shortlist 为基线，没有重新分析上周已经覆盖的 Timepix4 TSV、DRD3/DRD7 3D integration、SPARC 和 FoCal/HGCROC3。本周真正值得深入的新量主要集中在 **DRD7.1b 下一代探测器供电、ALICE O²/GPU 实际运行瓶颈、IHEP/CEPC CHiR1.1 与 ITK module、以及 CERN detector controls**。
+
+## 1. DRD7.1b：下一代探测器供电进入多机构技术更新阶段
+
+10 月 2 日，entity["organization","CERN","European particle physics laboratory"] DRD7.1b 举行新一轮 technical meeting，集中安排 CERN+University of Udine、RWTH Aachen、TU Graz、TalTech、ITA、INFN Milano 和 FH Dortmund 的技术更新。:chatgpt-content-reference{index="1"}
+
+这次会议页面目前还没有公开足够详细的新 slides，因此本期**不虚构新的效率、噪声或辐照数字**。但它确认了 DRD7.1b 各技术路线仍在并行推进。为了理解这次更新，有必要回看今年 7 月公开的项目架构——这是本周唯一有意回访的旧材料，因为它给出了今天这些 technical updates 的系统背景。
+
+DRD7.1b 的 parallel powering 路线大致是：
+
+**48 V → GaN DC-DC → intermediate voltage → 28 nm CMOS on-chip converter → ~0.9 V FE**
+
+其中 CERN 研究 GaN converter，TalTech 探索另一种 single-stage topology；FH Dortmund 和 CERN–UniUD 分别研究 28 nm CMOS 第二级转换。RWTH Aachen 则把 bPOL48V 集成到 CMS Phase-2 Outer Tracker module，重点研究 DC-DC 对 detector noise 的影响。:chatgpt-content-reference{index="2"}
+
+Serial powering 则是：
+
+**48 V → GaN constant-current source → serial module chain → 28 nm Shunt-LDO**
+
+ITA 负责 COTS/GaN constant-current source；FH Dortmund 开发下一代 28 nm Shunt-LDO；INFN Milano + University of Milan 建立 serial-powered monolithic-pixel demonstrator。:chatgpt-content-reference{index="3"}
+
+这条线非常值得长期跟，因为未来高颗粒度 detector 的供电问题已经不能只比较 DC-DC efficiency，而要同时考虑 **48 V distribution、GaN switching、EMI、radiation tolerance、cable mass、grounding、module noise 和片上 regulation**。
+
+**Read first：**先看本周 DRD7.1b agenda，再回看 Vertex2026 的 architecture overview；等本次 technical slides 上传后，重点核验 converter efficiency、switching frequency、conducted/radiated noise、radiation qualification 和 demonstrator 状态。
+
+[DRD7.1b — 2 October technical meeting](https://indico.cern.ch/event/1516895/?utm_source=chatgpt.com)
+
+---
+
+## 2. ALICE O²/GPU：TPC time-series 已造成约 20% EPN 性能损失
+
+这是本周最具体、最值得读的 DAQ/online-computing 更新。
+
+9 月 30 日 ALICE Software for Hardware Accelerators meeting 明确报告：async reconstruction 的 pp workflow 当前限制因素已经变成 **TPC time series**，它产生 backpressure，造成大约 **20% EPN performance loss**。团队已经启用 multi-threading，并准备重新优化 16-core CPU，以及 16-core CPU + generic NVIDIA/AMD GPU 配置。:chatgpt-content-reference{index="5"}
+
+这很有意思，因为瓶颈已经不再简单是：
+
+**“GPU 算得够不够快？”**
+
+而变成：
+
+**TPC producer → CPU threads → memory layout → GPU → EPN workflow**
+
+整个链路的流量平衡问题。
+
+同时，ALICE 正在整理 CUDA/ROCm 双栈。`ALIBUILD_O2_FORCE_GPU=build` 已进入 CI；SLC10 GPU CI 已经能够使用这一模式；ROCm 10 完成初步验证，CUDA 13.4 也进入后续升级计划。:chatgpt-content-reference{index="6"}
+
+更值得 FPGA/GPU 工程人员注意的是 SectorTracker 的 SoA 优化结果。当前一些 global-memory loads 平均只实际使用一个 32-byte sector 中约 **4.4 bytes**；由于不同 tracklet length 和条件分支，部分 kernel 的 active warps 只有大约 **29%**，另一些甚至约 **8%**。下一步明确准备通过：
+
+**warp 内线程处理相同行 → track 按长度排序 → kernel launch 前确定 active threads**
+
+来改善 coalescing 和 warp divergence。:chatgpt-content-reference{index="7"}
+
+这类材料对理解 ALICE O² 很重要：O² 已经不是传统意义上的“DAQ software”，而是一个 **DAQ + reconstruction + heterogeneous computing system**。
+
+**Read first：**会议中的 Async reconstruction 和 Efficient Data Structures 两部分；优先看 20% backpressure、SoA/AoS、memory coalescing、warp occupancy，以及 CUDA/ROCm CI。
+
+[ALICE Software for Hardware Accelerators — 30 September](https://indico.cern.ch/event/1735846/?utm_source=chatgpt.com)
+
+---
+
+## 3. IHEP/CEPC CHiR1.1：低压击穿问题消失，可以开始高偏压 C–V
+
+9 月 29 日，entity["organization","Institute of High Energy Physics","Chinese Academy of Sciences, Beijing"] CEPC Silicon Inner Tracker meeting 上传了新的 **CHiR1.1 IV/CV test**。
+
+CHiR1.1 继承 CHiR1.0 的设计，但采用 regular FAB low-resistance P-type wafer，主要目的就是检查 CHiR1.0 上观察到的 low-voltage-breakdown 是否来自 wafer/process 条件，而不是版图本身。:chatgpt-content-reference{index="10"}
+
+新的实测非常有价值：
+
+**HV–NR leakage ≈ 10 pA**
+
+**GR1–NR leakage ≈ 10 pA**
+
+**breakdown ≈ 80 V**
+
+而且 split #14、#15、#17、#19 表现相近。P nodes 之间的 ohmic connection 恢复，N nodes 之间的 isolation 也恢复，原来的 HV–NR low-voltage breakdown 消失。:chatgpt-content-reference{index="11"}
+
+因此团队第一次能够把 C–V 扫描推进到 **0–78 V**。初步结果已经观察到 depletion，但在接近约 80 V breakdown 时仍然没有达到 full depletion；目前结果还没有做 parasitic-capacitance offset correction。:chatgpt-content-reference{index="12"}
+
+这属于非常明确的**工程状态变化**，所以本周值得进入 shortlist。
+
+对于 HVCMOS/MAPS：
+
+**substrate bias ↑ → depletion depth ↑ → charge collection ↑ → timing/radiation performance 改变**
+
+因此 breakdown voltage 与 depletion depth 是芯片设计的重要系统参数，而不是单纯的工艺测试数据。
+
+**Read first：**CHiR1.1 IV/CV PDF 第 2–11 页；重点比较不同 split，然后等待 parasitic correction 后的正式 C–V。CHiR1.0 的问题仍在调查，因此目前还不能简单断言所有问题都来自 wafer。
+
+[CEPC Silicon Inner Tracker meeting — 29 September](https://indico.ihep.ac.cn/event/31081/?utm_source=chatgpt.com)
+
+---
+
+## 4. CERN detector controls：OPC UA 开始进入 Next Generation Controls 架构讨论
+
+9 月 29 日 CERN 专门举行 OPC-UA / Next Generation Controls meeting，并上传 current-usage 材料。
+
+CERN 明确说明，目前 OPC UA 的应用主要集中在 **detector controls 和 technical infrastructure systems**，这些应用已经比较成功，短期内预计进一步扩大；长期则把 OPC UA 列为 Next Generation Controls middleware backbone 的候选技术之一。:chatgpt-content-reference{index="14"}
+
+这一项表面上不像 ASIC/FPGA，但其实值得纳入电子学 shortlist。
+
+大型实验真正的系统是：
+
+**Event data path + Slow control + Configuration + Alarm + Interlock + Monitoring + Historization**
+
+OPC UA 不只是一个 Ethernet protocol。IEC 62541 同时定义 client/server、PubSub、security/session、information modelling、alarms/conditions 等机制。设备还可以通过 standardized information model 暴露结构化语义。:chatgpt-content-reference{index="15"}
+
+如果这一方向在 NGC 中继续推进，那么未来 detector electronics 的控制接口可能逐步从：
+
+**项目私有寄存器 + 私有协议**
+
+走向：
+
+**embedded/FPGA/PLC gateway → OPC UA information model → common controls middleware**
+
+这对 FPGA/MCU slow-control firmware、WinCC OA integration、设备维护和长期生命周期都有影响。
+
+**Read first：**CERN current-usage presentation，再看 NGC interoperability requirements；电子学人员重点关注 PubSub latency、certificate/security、device information model，以及 FPGA/embedded gateway 应该放在哪一层。
+
+[CERN OPC-UA / Next Generation Controls workshop](https://indico.cern.ch/event/1715688/?utm_source=chatgpt.com)
+
+---
+
+## 5. CEPC ITK module：55 nm HVCMOS 从芯片研发进入 14-chip module prototyping
+
+同一个 9 月 29 日 CEPC ITK meeting 还新增了 **Module prototyping**。
+
+full-size sensor 目前尚未完全到位，因此团队先使用与最终芯片几何尺寸和材料组成相近的 dummy sensors，建立装配流程，同时设计专用 assembly tooling。会议已经上传 module-prototyping presentation。:chatgpt-content-reference{index="17"}
+
+这里有必要回访 CEPC detector design，因为 module prototyping 是它的新实现阶段。
+
+CEPC ITK 的设计中，一个 module 包含 **2 × 7 monolithic HV-CMOS pixel sensors**；sensor backside 粘接到 FPC，FPC 上包括 DC-DC converter 和 data-aggregation chip。多个 module 再组成 stave，stave 中还有 cooling tubes、long FPC、data-link chip、optical converter 和 DC-DC。:chatgpt-content-reference{index="18"}
+
+所以系统链实际上是：
+
+**55 nm HVCMOS sensor  
+→ module FPC  
+→ DC-DC  
+→ data aggregation  
+→ stave FPC  
+→ data-link chip  
+→ optical converter  
+→ off-detector DAQ**
+
+dummy module 的意义就是在真正 full-size silicon 大量到货前，把 **glue、planarity、alignment、FPC routing、power cable、thermal interface、mechanical tolerance 和 assembly yield** 提前验证。
+
+这也是我们以后判断 detector ASIC 项目的一个重要原则：**tape-out 成功远不是 detector electronics 项目的结束。**
+
+**Read first：**本周 Module prototyping；随后对照 CEPC detector design，把 sensor/FPC/DC-DC/aggregation/optics/cooling 的接口整理成一张 module/stave architecture 表。
+
+[CEPC ITK meeting and module-prototyping materials](https://indico.ihep.ac.cn/event/31081/?utm_source=chatgpt.com)
+
+## ATLAS / CMS / LHCb / SPS-NA-MPGD 增量状态
+
+本周轻量检查没有发现相对于上一成功 shortlist 具有足够工程状态变化的新公开 **ATLAS FELIX/RPC/TTC、CMS Phase-2 detector electronics、LHCb readout/DAQ 或 SPS/NA/MPGD/VMM-SRS** 材料。
+
+因此本周没有重新讲 ITkPix SEU、CMS system tests、LHCb full-rate chain 或 VMM streaming。后续仍坚持：只有出现 **新 slides/files、ASIC/board revision、firmware release、beam-test result 或 commissioning 状态变化**时才重新展开。
+
+## Top 3 to read first
+
+1. **ALICE O²/GPU — 30 Sep**：本周信息密度最高，包含约 20% EPN performance loss、TPC backpressure、SoA/coalescing/warp divergence，以及 CUDA/ROCm CI。:chatgpt-content-reference{index="20"}  
+2. **CEPC CHiR1.1 IV/CV**：从 CHiR1.0 low-voltage breakdown 推进到约 80 V breakdown 和 0–78 V C–V，是明确的芯片/工艺进展。:chatgpt-content-reference{index="21"}  
+3. **DRD7.1b — 2 Oct**：48 V/GaN、28 nm on-chip regulation、serial powering 和 module-level noise validation，是未来 detector power architecture 的核心工程线。:chatgpt-content-reference{index="22"}
+
+## Weekly technical trend assessment
+
+本周共同主题可以概括为：
+
+**系统瓶颈正在从“单一器件性能”转向“接口与耦合”。**
+
+ALICE 的瓶颈出现在 TPC producer、CPU、GPU、memory layout 和 EPN workflow 之间；CEPC CHiR 把 wafer/process、guard ring、高压和 depletion 联系起来；DRD7.1b 把 48 V、GaN、on-chip regulator、EMI/noise 和 module integration 放进一个系统；OPC UA 则把 slow-control protocol 提升到了跨设备语义和 middleware architecture。
+
+因此后续 shortlist 会继续按这条完整工程链来判断新技术：
+
+**Sensor/ASIC → Power & Bias → Clock/Control → Data Link → FPGA/GPU → DAQ/Online → Slow Control → Thermal/Mechanical**
+
+而不是只比较 ASIC 或 FPGA 的单项指标。
+
+本周同内容 UTF-8 HTML 已生成：
+
+:chatgpt-content-reference{index="24"}[下载 CERN_Detector_Electronics_DAQ_Shortlist_2026-10-02.html](sandbox:/mnt/data/CERN_Detector_Electronics_DAQ_Shortlist_2026-10-02.html)</script>
+</body>
+</html>

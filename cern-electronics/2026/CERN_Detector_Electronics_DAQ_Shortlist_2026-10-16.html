@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CERN Detector Electronics &amp; DAQ R&amp;D Weekly Shortlist — 2026-10-16</title><style>body{font-family:system-ui,-apple-system,"Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;max-width:1060px;margin:36px auto;padding:0 24px;line-height:1.78;color:#202733;background:#fff}h1{font-size:2rem;line-height:1.3}h2{margin-top:2rem;border-bottom:1px solid #d8dee4;padding-bottom:8px;color:#133a5a}p{margin:11px 0}strong{color:#173e62}a{color:#0969da;overflow-wrap:anywhere}code{background:#f3f6fa;border-radius:4px;padding:2px 5px}li{margin:7px 0}blockquote{background:#f7f9fc;border-left:4px solid #236a9e;padding:10px 16px}h1+p{background:#f3f8fc;padding:14px;border-left:4px solid #2b78b5}ul,ol{padding-left:1.5em}footer{border-top:1px solid #ddd;margin-top:30px;padding-top:12px;color:#5b6773;font-size:.9em}</style></head><body><div role="navigation" style="max-width:1100px;margin:12px auto;padding:10px 16px;font:14px/1.6 system-ui,sans-serif;background:#f1f5fa;color:#172b44;border:1px solid #dce4ee;border-radius:8px"><a style="color:#245ca2" href="../index.html">CERN 周报总索引</a> · <a style="color:#245ca2" href="index.html">2026 年度索引</a> · <a style="color:#245ca2" href="/">科研信息进展汇总</a></div><main><h1>CERN Detector Electronics &amp; DAQ R&amp;D Weekly Shortlist — 2026-10-16</h1>
+<p><strong>覆盖窗口：2026-10-09 上期截止后至 2026-10-16 CERN 上午；基线：2026-10-09 已交付周报。</strong> 本期以 CERN/Indico 和 IHEP/Indico 原始会议材料为主，INFN 合作项目穿插比较。按“先检查新增会议/附件 → 只深入有实质增量的材料”执行：上期 FastIC+/FastRICH、DRD Calo CALOROC/GETROC、FLAXE、MALTA 和 EUDAQ 迁移不重复展开。</p>
+<p><strong>本周判断：</strong> 最大的增量并非新的 ASIC 流片，而是三类可直接用于工程决策的材料：（1）CERN AMBER、INFN/ePIC 与 FAIR/CBM 同场比较 streaming DAQ；（2）IHEP/CSNS-II HPES 发布可逐页核验的 31 页 DAQ 工程进度与接口说明；（3）White Rabbit 分布式 TLU 发布了硬件迭代、时间同步实测和 Zynq PS/PL DMA 吞吐瓶颈。ATLAS ITk Strip、AGORA/FCC-ee DAQ 也有新专题资料。</p>
+<h2>1. ★★★★★ IHEP/CSNS-II HPES：31 页 DAQ 工程进度，给出真实测试和跨系统接口</h2>
+<p><strong>What changed｜2026-10-10。</strong> 徐畅、章红宇在第二届测试束流与先进探测技术研讨会（TB&amp;D-2）发布《CSNS-II 高能质子实验终端数据获取系统设计与进展》PDF。HPES 计划提供 <strong>0.8–1.6 GeV</strong> 质子测试束；本次不是泛泛的架构宣讲，而是将 Telescope、LEMS、FLASH、PALET 的读出需求、真实联调、加速器控制接口和 FROS 电子学接口写成可复查的工程材料。</p>
+<p><strong>具体参数与状态。</strong> 六层 Mimosa28 望远镜每 <strong>185.6 μs</strong> 输出一帧，按噪声、束流背景与 multi-hit 估计，单模块 <strong>20 MB/s</strong>，六模块合计不超过 <strong>120 MB/s</strong>，采用千兆 SiTCP；Micromegas 束斑系统 PALET 预计 <strong>82 MB/s</strong>。LEMS/FLASH 涉及 <strong>6.4 GS/s</strong> 波形板。LEMS 与真实探测器连续运行 <strong>10 小时</strong>无异常；Telescope 在北京同步辐射 4W1A 电子束线上运行约 <strong>10 天、累计 1.8 TB</strong>。这两个结果分别属于不同子系统，不能混写成整站最终验收。</p>
+<p><strong>新增接口实现。</strong> 报告明确通过 <strong>HTTP/JSON</strong> 获取加速器 EPICS PV，结合 <strong>Prometheus/Grafana</strong> 监测；数据按 <code>UserID / ExperimentID / RunNumber / Detector</code> 分层归档，采用 <code>experimentDes.json</code> 和 <code>runDes.json</code>。新版 FROS 接口计划支持 TCP 命令/ACK、设备拓扑和固件版本回读、LEMS 双机箱与 FROS-TLU 单机箱。GUI 与 CLI 共用运行服务，区分专家配置和用户运行；<strong>账号授权及完整链路联调仍未完成</strong>。报告规划的带束调试为 <strong>2028-05 至 2028-11</strong>，不是当前已完成事项。</p>
+<p><strong>Why it matters。</strong> 这是一份可直接参考的中等规模测试束 DAQ 系统说明：<code>Detector/FE → FROS/SiTCP → DAQ read/validate → online DQM → run metadata/storage</code>，旁路 <code>EPICS PV → monitoring/alarm</code>。重要的是 <strong>run control、trigger ID、电子学配置回读、数据中心元数据</strong>的联合设计，而不是只追求最高采样率。</p>
+<p><strong>Collaboration / Read first。</strong> IHEP/CSNS-II HPES、相关电子学供应团队。<strong>优先读 PDF 第 6–12、14–18、21–23、29 页</strong>；特别检查 <code>TriggerID × 1024 + FrameCount</code> 的计数修正、FROS-TLU 启停次序及缓存排空策略。</p>
+<p><strong>Primary source：</strong> <a href="https://indico.ihep.ac.cn/event/29156/contributions/232132/">CSNS-II HPES DAQ 报告与 PDF 附件</a>。</p>
+<h2>2. ★★★★★ White Rabbit–TLU：8 输入/8 输出 Zynq 触发板，测得 24–30 ps 级同步抖动</h2>
+<p><strong>What changed｜2026-10-10。</strong> 王龙等报告 WR-TLU 第二版：2025 年第一版为 Zynq-7015、8 路触发分发，遇到 FPGA 资源与 PCB 工程问题；2026 年改用更大 Zynq、修正布线，扩展到 <strong>8 路触发符合输入 + 8 路触发输出</strong>，增加 White Rabbit (WR) 硬件支持。目标从单一 TLU 触发分发扩展到<strong>多台 TLU 共用绝对时间基准</strong>。</p>
+<p><strong>新测量。</strong> 1 km 光纤连接 WR 交换机与 TLU，24 小时 PPS 测试得到<strong>平均偏差约 73 ps、抖动约 24 ps</strong>；两块 WR-TLU 直接连接，6 小时/10 万次采样得到<strong>平均偏差约 54 ps、抖动约 30 ps</strong>。这些是特定测试配置的同步测量，<strong>不能直接当作探测器 TOF 总时间分辨率</strong>。报告还讨论 WR 6.0 LPDC 处理 bitslide/link-up 离散误差，但不应将通用 LPDC 指标视为这两块板已测得的改进结果。</p>
+<p><strong>固件与瓶颈。</strong> 数据路径由 <code>PL → FIFO → AXI-Stream → DMA → PS → DDR</code> 构成，配置为 <code>PS → AXI-Lite → PL</code>。Cyclic DMA 下 FPGA FIFO 可持续搬运，但 PS 端用户态读取可能追不上环形缓冲区：输入 <strong>2.5 MHz</strong> 时未丢失；调至 <strong>3 MHz</strong> 后约 <strong>7 秒</strong>出现覆盖丢数。该结果清楚表明“DMA 没溢出”不等于“DAQ 无损”。</p>
+<p><strong>Why it matters。</strong> 这是分布式束测 trigger/timestamp 的很好的工程案例。设计验收应分别定义 <strong>PPS offset、RMS jitter、link-relock repeatability、trigger throughput、DMA overwrite rate、end-to-end loss</strong>。对 SPS H4/H6、CSNS HPES 和多 DUT beam telescope 都有借鉴价值。</p>
+<p><strong>Collaboration / Read first。</strong> 郑州大学/IHEP 与 CERN/DESY AIDA-2020-TLU、EUDET 生态兼容。<strong>先读 PDF 第 4–5、8–15 页</strong>，重点是硬件 Rev.2、时钟域、PPS 实测与 DMA 压测；再核查 3 MHz 丢数前后的用户态 CPU/内存配置。</p>
+<p><strong>Primary source：</strong> <a href="https://indico.ihep.ac.cn/event/29156/contributions/232134/">WR-TLU 报告及 17 页 PDF</a>。</p>
+<h2>3. ★★★★★ CERN AMBER：10 月 13 日专门报告 Streaming DAQ，值得与 SRS/VMM 方案对照</h2>
+<p><strong>What changed｜2026-10-13。</strong> PAW &amp; IWHSS 联合研讨会设置连续三场 streaming DAQ 专题，其中 CERN Samuel Zahorec 的 <strong>“Streaming DAQ at AMBER”</strong> 已附 <code>PAW_AMBER_DAQ.pdf</code>。这是本周新增的 AMBER 系统报告；此前 shortlist 中 VMM/SRS streaming 只作为子探测器读出背景，本周应转向<strong>AMBER 实验级 streaming DAQ</strong>。</p>
+<p><strong>Engineering interpretation。</strong> AMBER 位于 CERN SPS M2 束线，继承 COMPASS 实验体系。对电子学来说，streaming 的关键不是取消所有触发信号，而是清楚定义：<code>FE ASIC hit/time → FPGA readout/packet → common timestamp → network/receiver → event/time-window builder → online monitoring/storage</code>。尤其应区分 <strong>VMM3a/SRS hybrid 的前端 streaming 能力</strong>与 <strong>AMBER 全局 DAQ 的同步、拥塞控制和 event association</strong>。</p>
+<p><strong>本周核验边界。</strong> 已核实会议日期、报告作者和 PDF 附件名称；未逐页取得该 PDF，故<strong>不声称 AMBER 已达到某个新的 Gb/s、板卡数或无损运行时长</strong>。这些数值必须等附件逐页核验。</p>
+<p><strong>Collaboration / Read first。</strong> CERN AMBER，PAW 由 AMBER 发起，INFN Torino/Trieste/Genova 等研究者参与会议及实验。<strong>先读 <code>PAW_AMBER_DAQ.pdf</code> 的 timing、buffering、packet format、backend throughput 与 run-control 图</strong>，再与上期 VMM/SRS 资料作接口对照。</p>
+<p><strong>Primary source：</strong> <a href="https://indico.cern.ch/event/1673407/timetable/?print=1&amp;view=standard">PAW &amp; IWHSS 2026 — 10 月 13 日 Tech/Computing/DAQ 专题</a>。</p>
+<h2>4. ★★★★★ FAIR/CBM：5000 路、&gt;1 TB/s 的 timeslice streaming DAQ 新实现报告</h2>
+<p><strong>What changed｜2026-10-13。</strong> 同一场会议，Goethe University Frankfurt 的 Dirk Hutter 报告 <strong>“The streaming DAQ system of CBM”</strong>，提供 <code>2026-10-13_CBM_DAQ.pdf</code>。CBM 采用 self-triggered/free-streaming 读出，面向最高约 <strong>10 MHz</strong> 相互作用率；公开摘要给出约 <strong>5000 条前端链路</strong>、约 <strong>50 个 FLES entry nodes</strong>、设计数据率 <strong>超过 1 TB/s</strong>。这些是<strong>系统设计规模</strong>，不能误称本周已实现的持续吞吐实测。</p>
+<p><strong>关键架构。</strong> <code>Time-stamped FE hits → FPGA PCIe input → detector-specific unpack → generic microslices → timeslice builder → FLES compute/reconstruction/selection</code>。不同探测器的数据先转为统一 microslice，再按时间窗聚合；事件选择在软件端完成。</p>
+<p><strong>Why it matters。</strong> 与 AMBER 同场阅读可以直接比较两类 streaming：AMBER 的固定靶多子探测器升级与 CBM 的高碰撞率、无传统多级硬件触发设计。对于 FPGA，核心是 <strong>detector-specific firmware 与 common DAQ 的边界</strong>；对于服务器，是 <strong>DMA、ring buffer、timeslice synchronization、flow control 和 fault recovery</strong>。</p>
+<p><strong>Revisit justification。</strong> 为理解本周新实现报告，可以参考 2026 年 5 月 CHEP 关于 CBM FLES 输入接口的旧技术材料；旧材料仅用于说明双环形缓冲与 microslice 的定义，不作为本周新成果。</p>
+<p><strong>Collaboration / Read first。</strong> FAIR/CBM、Goethe University Frankfurt、GSI 与多国探测器团队。<strong>先读本周 <code>2026-10-13_CBM_DAQ.pdf</code> 的 FLES entry-node、PCIe/FPGA、microslice/timeslice 与性能验证</strong>，再对照 AMBER。</p>
+<p><strong>Primary source：</strong> <a href="https://indico.cern.ch/event/1673407/timetable/?print=1&amp;view=standard">CBM streaming DAQ — PAW &amp; IWHSS 2026</a>。</p>
+<h2>5. ★★★★☆ ATLAS ITk Strip：大面积 petal 进入整条束测 DAQ 链验证</h2>
+<p><strong>What changed｜2026-10-11。</strong> Yajun He（DESY/中国科学院近代物理研究所）代表 ATLAS ITk Strip 合作组，在 TB&amp;D-2 报告 <strong>“ITk strip test beam studies”</strong>，已提供 <code>2026-10-11-TB&amp;D.pdf</code>。摘要指出：随着 ITk Strip 进入大规模生产，束测装置已扩展以容纳<strong>大面积 strip petals</strong>，并开展<strong>完整 detector DAQ chain</strong> 测试，而不只针对单个 sensor/module。</p>
+<p><strong>Why it matters。</strong> ATLAS ITk 的 qualification 单位正在从芯片/模块扩大到 petal 与 services。测试需要同时覆盖 sensor response、front-end threshold/noise、power/ground、clock/trigger、readout links、module/petal mapping、beam telescope matching 和 error recovery。此处与上期 ITkPix SEU 不同，<strong>新的是 strip petal 测试设施与生产期 DAQ 验证</strong>。</p>
+<p><strong>本周核验边界。</strong> 已确认新 PDF 与摘要，未逐页读取该附件；因此不引用未经核实的 efficiency/noise/irradiation 数值。</p>
+<p><strong>Collaboration / Read first。</strong> ATLAS ITk Strip、DESY、IMP。先读新 PDF 中的 <strong>petal test setup、DAQ integration、beam conditions、failure/quality criteria</strong>，随后与 ITk Pixel 的 system qualification 比较。</p>
+<p><strong>Primary source：</strong> <a href="https://indico.ihep.ac.cn/event/29156/contributions/231891/">ATLAS ITk Strip test beam（含 PDF）</a>。</p>
+<h2>6. ★★★★☆ AGORA/FCC-ee：IHEP 提出探测器方案变化所要求的 DAQ 改造</h2>
+<p><strong>What changed｜2026-10-14。</strong> IHEP 的 AGORA/CEPC Detector and Physics Plenary Meeting 中，Fei Li 报告 <strong>“Required detector changes for FCC-ee: DAQ”</strong>，会议页面已挂载 slides。与前几周 CEPC 的 HVCMOS 芯片和 module 讨论不同，本周明确把焦点提升到<strong>探测器概念变化如何影响 DAQ 架构</strong>。</p>
+<p><strong>Why it matters。</strong> 在 FCC-ee/CEPC 这种高精度 e⁺e⁻ 探测器中，是否 streaming/triggerless、前端数据压缩、全局 clock、event building、online filtering 和 detector control 不能留到机械/传感器设计完成后再补。建议把报告内容按 <strong>channel occupancy → payload per event → link budget → readout board → network → online compute/storage</strong> 做一张需求追踪表。</p>
+<p><strong>本周核验边界。</strong> 已确认 10 月 14 日报告及 slides；由于附件读取受限，不把上述需求推演写成讲者已经确认的具体数字或架构决定。</p>
+<p><strong>Collaboration / Read first。</strong> IHEP、AGORA/CEPC 与 FCC-ee detector-concept 讨论。先读 Fei Li 的 DAQ slides，重点找 <strong>旧设计约束、拟变更项、数据率预算、触发假设、后端接口和决策时间表</strong>。</p>
+<p><strong>Primary source：</strong> <a href="https://indico.ihep.ac.cn/event/31156/">AGORA/CEPC 10 月 14 日全会（含 DAQ slides）</a>。</p>
+<h2>7. ★★★★☆ INFN Genova/ePIC：与 AMBER、CBM 同场对比 streaming DAQ</h2>
+<p><strong>What changed｜2026-10-13。</strong> INFN Genova/University of Genova 的 Marco Andrea Battaglieri 在 PAW &amp; IWHSS 报告 <strong>“Streaming DAQ at EPIC”</strong>，已挂载 <code>Battaglieri-PAW26.pdf</code>。这是本周新的合作组专题材料；与 CERN AMBER、FAIR/CBM 的相邻时段报告构成罕见的跨实验横向对照机会。</p>
+<p><strong>Why it matters。</strong> 三个实验的物理目标、束流结构、探测器数量与事件选择策略不同，但都需要明确 <code>FE timestamp → packet/link → FPGA aggregation → time/event association → online processing</code>。建议重点比较 <strong>front-end hit-driven vs trigger-driven、timestamp domain、packetization、backpressure、event-building latency、run control 与 DAQ framework</strong>，避免仅以“streaming”这个名称判断架构等价。</p>
+<p><strong>核验边界与先读。</strong> 已核实报告与附件存在，但尚未逐页核实 ePIC 新测得的速率/时延。优先读该 PDF 的总体架构与实施状态，再与 AMBER/CBM 形成三列表；<strong>不要将设计目标写成已完成验收</strong>。</p>
+<p><strong>Primary source：</strong> <a href="https://indico.cern.ch/event/1673407/timetable/?print=1&amp;view=standard">ePIC streaming DAQ — INFN Genova, 10 月 13 日</a>。</p>
+<h2>8. ★★★☆☆ IHEP/CERN 束测平台：TaichuPix3、紫台 TLU 与 HERD SciFi 的电子学实现线索</h2>
+<p><strong>What changed｜2026-10-10—11。</strong> TB&amp;D-2 发布了郑州大学的 <strong>TaichuPix3 原型望远镜通用化测试</strong> PDF、中国科学院紫金山天文台的 <strong>硅微条/闪烁光纤径迹模块与 TLU</strong> PPTX，以及 IHEP 关于 <strong>HERD SciFi/FIT 在 CERN 2024–2026 年束流测试</strong>的报告摘要。前两项已挂附件；HERD SciFi 页面在核验时未提供 PDF。</p>
+<p><strong>Why it matters。</strong> 对自建测试束平台，单个 DUT 读出往往不是最困难的部分；更关键的是 reference telescope 的 track/trigger association、TLU 握手、sensor/ASIC firmware compatibility、clock distribution、EUDAQ/自研 DAQ 接口，以及不同 beam campaign 的 calibration reproducibility。TaichuPix3 与 WR-TLU 两份材料值得联读，HERD SciFi 则用于追踪实际 CERN 束测集成经验。</p>
+<p><strong>Collaboration / Read first。</strong> 郑州大学、紫金山天文台、IHEP、CERN beam-test 用户团队。优先读 TaichuPix3 的 <strong>reference plane + DUT + trigger</strong> 框图和紫台 TLU 的板级接口；HERD 项目新测试数字需等完整报告。</p>
+<p><strong>Primary sources：</strong> <a href="https://indico.ihep.ac.cn/event/29156/contributions/232138/">TaichuPix3 望远镜测试</a>；<a href="https://indico.ihep.ac.cn/event/29156/contributions/232074/">紫台束测模块与 TLU</a>；<a href="https://indico.ihep.ac.cn/event/29156/contributions/">TB&amp;D-2 全部报告</a>。</p>
+<h2>固定专题增量状态与检索边界</h2>
+<p><strong>ATLAS：</strong> 本周有 ITk Strip petal/test-beam 新报告，已列入第 5 项；未发现可核实的 FELIX/RPC/TTC 独立新板卡/固件更新。<strong>CMS、ALICE、LHCb：</strong> 在本轮固定来源轻量检查中，没有足够新、且工程状态可核实的专项材料，故不重复上期 HGCAL/FastRICH/O² 等内容。<strong>SPS/NA/MPGD：</strong> AMBER streaming 与 10 月 12 日 CERN MPGD 技术报告构成本周线索；后者偏技术综述，不作为独立重大工程进展。<strong>DRD1/DRD7：</strong> 未用旧材料填充。</p>
+<p><strong>时间与证据边界：</strong> 10 月 9 日上一期截止前已有的 DRD4/DRD Calo 资料不算新；10 月 10–14 日新会议及附件计入本周。10 月 16 日 CERN Detector Seminar（Timepix 束流仪器回顾）在本次上午检索时尚未开始，因此只列后续候选，不预先报告其讲座结果。10 月 21–26 日 CEPC2026 的 RoCEv2、PAM4、SIPAC 等公开摘要虽有价值，但会议尚未举行，本周不把它们作为已发表的本周测试报告。</p>
+<h2>Top 3 to read first</h2>
+<ol>
+<li><strong>CSNS-II HPES DAQ（2026-10-10，31 页）</strong>：新实测、EPICS/HTTP/JSON、FROS/TLU、GUI/CLI 与 run metadata 齐全；最适合直接转化为 DAQ 工程接口清单。</li>
+<li><strong>White Rabbit–TLU（2026-10-10，17 页）</strong>：有 Rev.2 板卡、73/54 ps offset、24/30 ps jitter 与 3 MHz DMA 丢数阈值；适合 FPGA/时间同步设计教学与验证。</li>
+<li><strong>AMBER + ePIC + CBM streaming DAQ（2026-10-13，三份报告）</strong>：适合横向比较 SPS 固定靶、EIC 与 FAIR 高碰撞率的 timestamp、FPGA、timeslice、event building 与 flow control。</li>
+</ol>
+<h2>Weekly technical trend assessment</h2>
+<p><strong>趋势一：DAQ 的可靠性开始由“系统边界”决定。</strong> HPES 的 FROS/TLU、EPICS PV、JSON 元数据、专家/用户权限和停止后的缓存排空，说明完整实验数据获取系统必须包含控制、配置、状态与可追溯性，而不仅是采样板到磁盘的数据通路。</p>
+<p><strong>趋势二：时间同步指标与端到端无损吞吐必须分别验收。</strong> WR-TLU 能在特定 1 km 光纤条件下测得几十皮秒级抖动，但 3 MHz 输入下仍可能因用户态读取速度而发生 DMA 环形缓存覆盖。低 jitter 并不保证无丢数；高 DMA 带宽也不保证全链路可靠。</p>
+<p><strong>趋势三：Streaming DAQ 正形成跨实验可比较的公共技术层。</strong> AMBER、ePIC、CBM 同场报告，使得 FE/ASIC、FPGA packetization、timestamp、microslice/timeslice、network、online reconstruction 的边界更清晰。下一阶段值得持续跟踪 <strong>firmware portability、backpressure、timestamp calibration、event loss accounting、run-control interoperability</strong>。</p>
+<p><strong>建议的工程核查主链：</strong> <code>Sensor → FE ASIC → Trigger/Timebase → FPGA/Link → DMA/Buffer → Event/Timeslice Builder → Online DQM → Storage/Metadata → Slow Control/Recovery</code>。</p>
+<h2>原始资料索引</h2>
+<ul>
+<li><a href="https://indico.ihep.ac.cn/event/29156/contributions/">TB&amp;D-2（IHEP，10 月 9–11 日）完整贡献清单</a></li>
+<li><a href="https://indico.cern.ch/event/1673407/timetable/?print=1&amp;view=standard">PAW &amp; IWHSS（CERN/INFN，10 月 12–14 日）技术/DAQ 专题</a></li>
+<li><a href="https://indico.ihep.ac.cn/event/31156/">AGORA/CEPC（IHEP，10 月 14 日）</a></li>
+</ul>
+<p><strong>文件一致性说明：</strong> 本 HTML 从本报告同一份完整 Markdown 正文直接转换，未另行删减或改写；ZIP 内含完全相同的 UTF-8 HTML。</p>
+</main></body></html>
